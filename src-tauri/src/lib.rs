@@ -35,7 +35,6 @@ mod alerts;
 mod autostart;
 mod budgets;
 mod commands;
-mod devices;
 mod exporter;
 mod limit_forecast;
 mod notifications;
@@ -512,7 +511,6 @@ pub fn run() {
                 });
             }
             tray::setup_tray(app)?;
-            devices::start(app.handle());
             start_file_watchers(app.handle());
 
             {
@@ -551,9 +549,6 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            devices::devices,
-            devices::configure_devices,
-            devices::request_device,
             commands::get_usage_snapshot,
             commands::get_all_snapshots,
             commands::get_cost_history,

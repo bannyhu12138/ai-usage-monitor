@@ -1,4 +1,3 @@
-import Devices from "./Devices";
 import PeriodSelector from '@/components/overview/PeriodSelector';
 import { GitCompareArrows, FolderKanban, Home, RefreshCw, Settings2 } from 'lucide-react';
 import { useMemo } from 'react';
@@ -45,7 +44,6 @@ const NavBar = ({ activePage, onNavigate, onRefresh, refreshBusy, onWidget }: Na
         </div>
 
         <div className="nav-header-right">
-          <Devices />
           <button
             className="nav-action-btn"
             onClick={onRefresh}
