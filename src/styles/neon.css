@@ -182,3 +182,18 @@ button.overview-card-title {
   .overview-card-window-head .widget-provider-window-label { font-size: 8px; }
   .overview-card-pct { font-size: 18px; }
 }
+
+.quota-timing { display: contents; }
+.quota-timing:has(.quota-period) {
+  display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; row-gap: 0;
+}
+.quota-period { font-size: 9px; color: var(--text-secondary); font-weight: 600; }
+.overview-card-window:has(.grouped) .overview-card-reset { font-size: 9px; }
+.widget-provider-complication-head:has(.grouped) { gap: 2px; }
+.widget-provider-complication-head .grouped { font-size: 7px; padding-inline: 2px; }
+.widget-provider-complication .quota-period { font-size: 7px; }
+.widget-provider-complication .quota-timing:has(.quota-period) { gap: 2px; align-items: center; }
+.widget-provider-complication .quota-period + .widget-provider-reset { padding-inline: 0; align-self: center; margin-top: 0; }
+@media (max-width:760px) {
+  .overview-card-window:has(.grouped) .overview-card-pct { font-size: 16px; }
+}

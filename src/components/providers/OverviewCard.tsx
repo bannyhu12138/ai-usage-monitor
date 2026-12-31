@@ -12,7 +12,7 @@ import {
   UsageSnapshot,
 } from '@/types';
 import { getProviderAccessState, providerAccessDotClass } from '@/utils/providerAccess';
-import { displayWindows, groupPrefix } from '@/utils/usageWindows';
+import { displayWindows, quotaGroupLabel, windowLabel } from '@/utils/usageWindows';
 import { useUsageStore } from '@/stores/usageStore';
 import { formatUsd, todayCostUsd } from '@/utils/format';
 
@@ -114,25 +114,31 @@ const OverviewCard = ({ provider, snapshot, trend, breakdown = [], alerts = [], 
               <div className="overview-card-window">
                 <div className="overview-card-window-head">
                   <span className={`widget-provider-window-label${primary?.group ? ' grouped' : ''}`}>
-                    {groupPrefix(primary)}{widgetWindowLabel(primary?.window_type)}
+                    {quotaGroupLabel(primary?.group) || widgetWindowLabel(primary?.window_type)}
                   </span>
                   <span className="overview-card-pct" style={{ color: primaryPct > 80 ? "var(--severity-critical)" : undefined }}>
                     {primaryPct.toFixed(0)}%
                   </span>
                 </div>
-                <LimitEta replacesReset resetsAt={primary?.resets_at} forecast={forecastFor(forecasts, primary)} className="overview-card-reset" />
+                <div className="quota-timing">
+                  {primary?.group && <span className="quota-period">{windowLabel(primary).replace(" Window", "")}</span>}
+                  <LimitEta replacesReset resetsAt={primary?.resets_at} forecast={forecastFor(forecasts, primary)} className="overview-card-reset" />
+                </div>
               </div>
               {secondaryPct != null && secondary && (
                 <div className="overview-card-window">
                   <div className="overview-card-window-head">
                     <span className={`widget-provider-window-label${secondary?.group ? ' grouped' : ''}`}>
-                      {groupPrefix(secondary)}{widgetWindowLabel(secondary?.window_type)}
+                      {quotaGroupLabel(secondary?.group) || widgetWindowLabel(secondary?.window_type)}
                     </span>
                     <span className="overview-card-pct" style={{ color: secondaryPct > 80 ? "var(--severity-critical)" : undefined }}>
                       {secondaryPct.toFixed(0)}%
                     </span>
                   </div>
-                  <LimitEta replacesReset resetsAt={secondary?.resets_at} forecast={forecastFor(forecasts, secondary)} className="overview-card-reset" />
+                  <div className="quota-timing">
+                    {secondary?.group && <span className="quota-period">{windowLabel(secondary).replace(" Window", "")}</span>}
+                    <LimitEta replacesReset resetsAt={secondary?.resets_at} forecast={forecastFor(forecasts, secondary)} className="overview-card-reset" />
+                  </div>
                 </div>
               )}
             </>

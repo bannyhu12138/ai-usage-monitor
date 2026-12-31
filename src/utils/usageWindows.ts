@@ -29,9 +29,15 @@ export const windowLabel = (window?: UsageWindow) => {
 export const hasQuotaGroups = (snapshot?: UsageSnapshot) =>
   Boolean(snapshot?.windows.some((w) => w.group));
 
-/** Short group prefix for compact chips: "Claude/GPT" -> "Claude". */
+// Keep shared pools distinct from a standalone Claude subscription.
+export const quotaGroupLabel = (group?: string | null) => {
+  const name = group?.trim().replace(/\s+models?$/i, '') ?? '';
+  if (/^claude\s*(?:and|&|\/|\+)\s*gpt$/i.test(name)) return 'CLAUDE/GPT';
+  return name.toUpperCase();
+};
+
 export const groupPrefix = (window?: UsageWindow) =>
-  window?.group ? `${window.group.split(/[\s/]/)[0]} ` : '';
+  window?.group ? `${quotaGroupLabel(window.group)} ` : '';
 
 export const displayWindows = (snapshot?: UsageSnapshot): [UsageWindow | undefined, UsageWindow | undefined] => {
   if (!snapshot) return [undefined, undefined];

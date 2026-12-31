@@ -9,7 +9,7 @@ import { useUsageStore } from '@/stores/usageStore';
 import { ModelBreakdownEntry, ProviderId, ProviderStatus, RecentActivityEntry, UsageSnapshot, WindowType } from '@/types';
 import { getProviderAccessState, providerAccessDotClass } from '@/utils/providerAccess';
 import { isTauriRuntime } from '@/utils/runtime';
-import { displayWindows, groupPrefix } from '@/utils/usageWindows';
+import { displayWindows, quotaGroupLabel, windowLabel } from '@/utils/usageWindows';
 
 const meta: Record<ProviderId, { name: string; tint: 'claude' | 'codex' | 'antigravity' }> = {
   claude: { name: 'Claude', tint: 'claude' },
@@ -181,25 +181,31 @@ const WidgetMode = ({
                       <div className="widget-provider-complication">
                         <div className="widget-provider-complication-head">
                           <span className={`widget-provider-window-label${primary?.group ? ' grouped' : ''}`}>
-                            {groupPrefix(primary)}{widgetWindowLabel(primary?.window_type)}
+                            {quotaGroupLabel(primary?.group) || widgetWindowLabel(primary?.window_type)}
                           </span>
                           <span className="widget-provider-value" style={{ color: arcColor(primaryPct) }}>
                             {primaryPct.toFixed(0)}%
                           </span>
                         </div>
-                        <LimitEta replacesReset resetsAt={primary?.resets_at} forecast={forecastFor(forecasts, primary)} className="widget-provider-reset" />
+                        <div className="quota-timing">
+                          {primary?.group && <span className="quota-period">{windowLabel(primary).replace(" Window", "")}</span>}
+                          <LimitEta replacesReset resetsAt={primary?.resets_at} forecast={forecastFor(forecasts, primary)} className="widget-provider-reset" />
+                        </div>
                       </div>
                       {secondaryPct != null && (
                         <div className="widget-provider-complication">
                           <div className="widget-provider-complication-head">
                             <span className={`widget-provider-window-label${secondary?.group ? ' grouped' : ''}`}>
-                              {groupPrefix(secondary)}{widgetWindowLabel(secondary?.window_type)}
+                              {quotaGroupLabel(secondary?.group) || widgetWindowLabel(secondary?.window_type)}
                             </span>
                             <span className="widget-provider-value" style={{ color: arcColor(secondaryPct) }}>
                               {secondaryPct.toFixed(0)}%
                             </span>
                           </div>
-                          <LimitEta replacesReset resetsAt={secondary?.resets_at} forecast={forecastFor(forecasts, secondary)} className="widget-provider-reset" />
+                          <div className="quota-timing">
+                            {secondary?.group && <span className="quota-period">{windowLabel(secondary).replace(" Window", "")}</span>}
+                            <LimitEta replacesReset resetsAt={secondary?.resets_at} forecast={forecastFor(forecasts, secondary)} className="widget-provider-reset" />
+                          </div>
                         </div>
                       )}
                     </>
