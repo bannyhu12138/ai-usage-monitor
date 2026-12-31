@@ -1,6 +1,9 @@
 import SwiftUI
 import WidgetKit
 import Darwin
+import os
+
+private let snapshotLog = Logger(subsystem: "com.opentokenmonitor.desktop.QuotaWidget", category: "snapshot")
 
 struct Quota: Decodable, Identifiable {
     let key: String
@@ -40,11 +43,39 @@ struct Summary: TimelineEntry {
     }
     static func read() -> Summary {
         let empty = Summary(date:Date(),rows:[],missing:true)
-        guard let home = getpwuid(getuid())?.pointee.pw_dir else { return empty }
+        guard let home = getpwuid(getuid())?.pointee.pw_dir else {
+            snapshotLog.error("home lookup failed")
+            return empty
+        }
         let path = URL(fileURLWithPath:String(cString:home)).appendingPathComponent("Library/Application Support/com.opentokenmonitor.desktop/Widget/quota.json")
-        guard let data = try? Data(contentsOf:path),
-              let rows = try? JSONDecoder().decode([Quota].self,from:data),
-              rows.map({$0.key}) == Quota.keys else {return empty}
+        let data: Data
+        do {
+            data = try Data(contentsOf: path)
+        } catch {
+            let nsErr = error as NSError
+            if nsErr.domain == NSCocoaErrorDomain && nsErr.code == CocoaError.fileReadNoSuchFile.rawValue
+                || nsErr.domain == NSPOSIXErrorDomain && nsErr.code == Int(ENOENT) {
+                snapshotLog.notice("snapshot missing")
+            } else if nsErr.domain == NSCocoaErrorDomain && nsErr.code == CocoaError.fileReadNoPermission.rawValue
+                || nsErr.domain == NSPOSIXErrorDomain && (nsErr.code == Int(EACCES) || nsErr.code == Int(EPERM)) {
+                snapshotLog.error("snapshot permission denied")
+            } else {
+                snapshotLog.error("snapshot read failed (\(nsErr.domain, privacy: .public)/\(nsErr.code))")
+            }
+            return empty
+        }
+        let rows: [Quota]
+        do {
+            rows = try JSONDecoder().decode([Quota].self, from: data)
+        } catch {
+            snapshotLog.error("snapshot decode failed")
+            return empty
+        }
+        guard rows.map({$0.key}) == Quota.keys else {
+            snapshotLog.error("snapshot key order mismatch")
+            return empty
+        }
+        snapshotLog.info("snapshot loaded")
         return Summary(date:Date(),rows:rows,missing:false)
     }
 }

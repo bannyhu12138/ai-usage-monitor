@@ -13,12 +13,13 @@ for key in CFBundleVersion CFBundleShortVersionString; do
   /usr/libexec/PlistBuddy -c "Set :$key $version" "$ext/Contents/Info.plist"
 done
 cp public/providers/{antigravity-icon,claude-ai-icon,chatgpt-icon}.png "$ext/Contents/Resources/"
-xcrun swiftc -parse-as-library -target arm64-apple-macos14.0 -application-extension -O "$src/OpenTokenWidget.swift" -o "$ext/Contents/MacOS/OpenTokenWidget"
+xcrun swiftc -parse-as-library -target arm64-apple-macos14.0 -application-extension -O -Xlinker -e -Xlinker _NSExtensionMain "$src/OpenTokenWidget.swift" -o "$ext/Contents/MacOS/OpenTokenWidget"
 codesign --force --sign "${WIDGET_SIGN_IDENTITY:--}" --options runtime --entitlements "$src/Widget.entitlements" "$ext"
 codesign --force --sign "${WIDGET_SIGN_IDENTITY:--}" --options runtime --entitlements src-tauri/entitlements.plist "$app"
 codesign --verify --deep --strict "$app"
 stage=$(mktemp -d)
+trap 'rm -rf "${stage:-}"' EXIT
 ditto "$app" "$stage/OpenTokenMonitor.app"
 ln -s /Applications "$stage/Applications"
-hdiutil create -volname "OpenTokenMonitor $version" -srcfolder "$stage" -format UDZO "$out"
+hdiutil create -volname "OpenTokenMonitor $version" -srcfolder "$stage" -format UDZO -ov "$out"
 hdiutil verify "$out"
