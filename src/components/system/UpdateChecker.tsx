@@ -49,11 +49,11 @@ export function UpdateChecker() {
     }
     function show() {
       dialog.current?.showModal();
-      if (!release?.has_update) void check();
+      if (!busy) void check();
     }
     window.addEventListener('check-update', show);
     return () => window.removeEventListener('check-update', show);
-  }, [release]);
+  }, [busy]);
 
   async function download() {
     if (!release?.dmg_url || !release.dmg_name) return;

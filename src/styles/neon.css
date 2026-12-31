@@ -13,11 +13,11 @@ html[data-palette="neon"] {
 .app-layout .nav-action-btn { width: 26px; height: 26px; }
 .app-header { padding: 4px 18px; }
 .period-selector-label, .period-selector .period-selector-group .glass-pill { font-size: 10px; }
-html[data-palette="neon"] :is(.nav-pill-active, .btn-primary, .primary-button, .connect-account, .stg-pp-export-btn, .account-dialog footer button:last-child, .update-dialog button:first-of-type) {
+html[data-palette="neon"] :is(.nav-pill-active, .glass-pill-active, .btn-primary, .primary-button, .connect-account, .stg-pp-export-btn, .account-dialog footer button:last-child, .update-dialog button:first-of-type) {
   color: #7fefff;
   background: #00e5ff1c;
-  border: 1px solid #68ffff;
-  box-shadow: inset 0 0 10px #00eaff55, 0 0 6px #00eaffaa, 0 0 16px #00eaff66;
+  border: 1px solid #78ffff;
+  box-shadow: inset 0 0 10px #00eaff55, 0 0 6px #00eaffaa, 0 0 18px rgba(0,240,255,0.85);
 }
 .app-layout .nav-pill-row { flex-wrap: wrap; gap: 6px; background: none; border: none; box-shadow: none; padding: 0; }
 .nav-pill-row .period-selector { margin: auto; align-self: center; }
@@ -59,10 +59,11 @@ html[data-palette="neon"] :is(.nav-pill-active, .btn-primary, .primary-button, .
 
 /* Vice Neon · illuminated glass and dual tube gauges */
 html[data-palette="neon"] {
-  --bg-base: radial-gradient(ellipse at 0 80%,#ff008c3d,transparent 55%),
-    radial-gradient(ellipse at 95% 10%,#00e5ff44,transparent 57%),
-    linear-gradient(#00eaff14 1px,transparent 1px) 0 0/24px 24px,
-    linear-gradient(90deg,#00eaff14 1px,transparent 1px) 0 0/24px 24px,#030411;
+  --bg-base: radial-gradient(ellipse at 0 80%,#ff009960,transparent 55%),
+    radial-gradient(ellipse at 95% 10%,#00f0ff66,transparent 57%),
+    radial-gradient(ellipse at center,#8b3dff38,transparent 65%),
+    linear-gradient(rgba(0, 240, 255, 0.16) 1px,transparent 1px) 0 0/24px 24px,
+    linear-gradient(90deg,rgba(0, 240, 255, 0.16) 1px,transparent 1px) 0 0/24px 24px,#030411;
 }
 [data-palette="neon"] .glass-claude { --trace: #ff38a8; }
 [data-palette="neon"] .glass-antigravity { --trace: #af76ff; }
@@ -81,8 +82,8 @@ html[data-palette="neon"] {
 [data-palette="neon"] .overview-card-spark:not(:has(svg)) { filter: none; }
 [data-palette="neon"] .overview-card-spark path.recharts-area-curve {
   stroke: var(--trace);
-  stroke-width: 2;
-  filter: drop-shadow(0 0 4px var(--trace)) drop-shadow(0 0 10px var(--trace));
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 5px #00f5ff) drop-shadow(0 0 14px rgba(0,240,255,0.85));
 }
 
 [data-palette="neon"] .nav-title,[data-palette="neon"] .overview-card-title {
@@ -191,11 +192,12 @@ html[data-palette="neon"] {
   --neon-lift: #6eeeff66 #ff5cb84d #ff5cb84d #6eeeff66;
   --neon-sheen: inset 0 1px 0 #ffffff0d, inset 0 12px 24px #ffffff03;
   --trace: #00eaff;
-  --cyan-glow: 0 0 4px #00f0ff, 0 0 12px rgba(0, 234, 255, 0.85), 0 0 22px rgba(0, 229, 255, 0.55);
-  --pink-glow: 0 0 4px #ff169b, 0 0 12px rgba(255, 22, 155, 0.85), 0 0 22px rgba(255, 0, 140, 0.55);
-  --title-glow: 0 0 6px rgba(0, 234, 255, 0.8), 0 0 16px rgba(0, 229, 255, 0.45);
-  --card-glow: inset 6px 0 22px rgba(0, 234, 255, 0.22), inset -6px 0 22px rgba(255, 0, 140, 0.22),
-    -4px 0 16px rgba(0, 234, 255, 0.36), 4px 0 16px rgba(255, 0, 140, 0.32), 0 0 24px rgba(0, 229, 255, 0.14);
+  --cyan-glow: 0 0 4px rgba(255,255,255,0.55), 0 0 10px #00f5ff, 0 0 24px rgba(0,240,255,0.95), 0 0 40px rgba(0,229,255,0.65);
+  --pink-glow: 0 0 4px rgba(255,255,255,0.55), 0 0 10px #ff1aa3, 0 0 24px rgba(255,0,153,0.95), 0 0 40px rgba(255,0,153,0.65);
+  --title-glow: 0 0 8px #00f5ff, 0 0 22px rgba(0,229,255,0.72);
+  --card-glow: inset 10px 0 34px rgba(0, 240, 255, 0.34), inset -10px 0 34px rgba(255, 0, 153, 0.32),
+    inset 0 1px 0 rgba(160, 255, 255, 0.45), -6px 0 26px rgba(0, 240, 255, 0.55),
+    6px 0 26px rgba(255, 0, 153, 0.52), 0 0 38px rgba(0, 229, 255, 0.24);
   --neon-silver: #edf3fc;
 }
 [data-palette="neon"] :is(.overview-card-v2, .pcard-root) {
@@ -206,17 +208,17 @@ html[data-palette="neon"] :is(
   .overview-card-v2, .pcard-root, .cmp-row, .pcard-section-panel, .proj-card,
   .settings-card, .unauth-collapse-bar, .stg-section, .stg-provider-card, .stg-metric-card, .stg-pp-card
 ) {
-  border: 1px solid transparent;
+  border: 1.5px solid transparent;
   background:
-    radial-gradient(ellipse at left, #00dfff2c, transparent 65%) padding-box,
-    radial-gradient(ellipse at right, #ff008c1e, transparent 65%) padding-box,
+    radial-gradient(ellipse at left, rgba(0, 240, 255, 0.38), transparent 65%) padding-box,
+    radial-gradient(ellipse at right, rgba(255, 0, 153, 0.28), transparent 65%) padding-box,
     linear-gradient(115deg, #061124, #100820) padding-box,
-    linear-gradient(115deg, #24faff, #00dfff66 30%, #b44cff77 65%, #ff2bb5) border-box;
+    linear-gradient(120deg, #3affff, #00e5ffbb 28%, #c056ffaa 62%, #ff2eb8) border-box;
   box-shadow: var(--card-glow);
   transition: box-shadow .18s ease, transform .18s ease;
 
   &:hover {
-    box-shadow: var(--card-glow), -5px 0 22px #00eaff88, 5px 0 22px #ff008c80;
+    box-shadow: var(--card-glow), 0 0 34px rgba(0, 240, 255, 0.62), 0 0 42px rgba(255, 0, 153, 0.48);
   }
 }
 [data-palette="neon"] :is(
@@ -253,11 +255,11 @@ html[data-palette="neon"] :is(
 }
 [data-palette="neon"] :is(.stg-toggle-active, .stg-theme-card-active, .stg-cadence-card-active,
   .proj-view-toggle .glass-pill[aria-pressed="true"], .update-dialog button:first-of-type) {
-  --control-border-strong: #67f7ff80;
+  --control-border-strong: #78ffff;
   color: #7df9ff;
   background: #00b8ff14;
   border-color: var(--control-border-strong);
-  box-shadow: inset 0 1px #ffffff0d;
+  box-shadow: inset 0 1px #ffffff0d, 0 0 18px rgba(0,240,255,0.85);
 }
 [data-palette="neon"] :is(.pcard-name, .pcard-section-title, .proj-header-title,
   .proj-card-title, .proj-session-title, .stg-section-title, .abt-app-name, .update-dialog h3) {
@@ -294,14 +296,19 @@ html[data-palette="neon"] :is(
 }
 .neon-dial .dial-logo img { box-shadow: none !important; }
 [data-palette="neon"] .neon-dial .dial-logo {
-  border-color: #8efcff;
-  box-shadow: inset 0 0 7px #00eaff55, 0 0 5px #00eaffaa, 0 0 11px #b44cff99;
+  border-color: #caffff;
+  box-shadow: inset 0 0 11px #00eaff88, 0 0 8px #00eaff, 0 0 18px #b44cffdd;
+}
+[data-palette="neon"] .neon-dial {
+  --neon-core-width: 2.2;
+  --neon-core-opacity: 0.96;
+  background: radial-gradient(circle, #ff009955, #00f0ff44 48%, transparent 71%);
 }
 [data-palette="neon"] .neon-dial .quota-outer {
-  filter: drop-shadow(0 0 3px #00f0ff) drop-shadow(0 0 8px #00eaff) drop-shadow(0 0 14px rgba(0, 234, 255, 0.72));
+  filter: drop-shadow(0 0 4px #ffffff) drop-shadow(0 0 10px #00f5ff) drop-shadow(0 0 22px rgba(0, 240, 255, 0.95));
 }
 [data-palette="neon"] .neon-dial .quota-inner {
-  filter: drop-shadow(0 0 3px #ff40b4) drop-shadow(0 0 8px #ff169b) drop-shadow(0 0 14px rgba(255, 0, 140, 0.72));
+  filter: drop-shadow(0 0 4px #ffd6f2) drop-shadow(0 0 10px #ff1aa3) drop-shadow(0 0 22px rgba(255, 0, 153, 0.95));
 }
 :is(.overview-card-window,.pcard-window-compact) { --accent: var(--outer); --glow: var(--cyan-glow); }
 :is([data-period="weekly"],.overview-card-window:has([data-tone="weekly"]),.pcard-window-compact:has([data-tone="weekly"])) {
@@ -309,10 +316,15 @@ html[data-palette="neon"] :is(
 }
 :is(.overview-card-window,.pcard-window-compact) :is(.widget-provider-window-label,.pcard-window-label) { color: var(--accent); }
 [data-palette="neon"] :is(.overview-card-window,.pcard-window-compact) :is(.overview-card-pct,.pcard-window-pct) {
-  color: var(--accent); text-shadow: var(--glow);
+  color: var(--pct-color, var(--accent)); text-shadow: var(--glow);
 }
-[data-palette="neon"] .quota-line strong { color: #8efcff; text-shadow: var(--cyan-glow); }
-[data-palette="neon"] .quota-line[data-period="weekly"] strong { color: #ff9be0; text-shadow: var(--pink-glow); }
+[data-palette="neon"] :is(.overview-card-window,.pcard-window-compact) {
+  --pct-color: #a8ffff;
+  &:is([data-period="weekly"], :has([data-tone="weekly"])) { --pct-color: #ffb3e6; }
+}
+[data-palette="neon"] .antigravity-quota-group[data-muted="true"] .overview-card-window { --pct-color: var(--text-secondary); }
+[data-palette="neon"] .quota-line strong { color: #a8ffff; text-shadow: var(--cyan-glow); }
+[data-palette="neon"] .quota-line[data-period="weekly"] strong { color: #ffb3e6; text-shadow: var(--pink-glow); }
 .grouped-body .overview-card-windows { row-gap: 3px; }
 .quota-summary {
   grid-column: 1/-1; display: flex; align-items: center; gap: 6px;

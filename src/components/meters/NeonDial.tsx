@@ -18,7 +18,7 @@ export default function NeonDial({ provider, primaryPct, secondaryPct }: Props) 
                 <circle cx="56" cy="56" r={44-i*10} pathLength="100"
                   stroke={i ? 'var(--inner)' : 'var(--outer)'} className={i ? 'quota-inner' : 'quota-outer'} />
                 <circle cx="56" cy="56" r={44-i*10} pathLength="100"
-                  className="quota-core" stroke="#ffffff" strokeWidth="1.7" opacity="0.92" />
+                  className="quota-core" stroke="#ffffff" strokeWidth="var(--neon-core-width, 1.7)" opacity="var(--neon-core-opacity, 0.92)" />
               </g>}
             </g>
           ))}
