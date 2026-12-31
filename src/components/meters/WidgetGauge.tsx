@@ -75,8 +75,8 @@ const WidgetGauge = ({ provider, primaryPct, secondaryPct }: WidgetGaugeProps) =
   const innerOffset = secondaryPct != null
     ? innerC - (secondaryPct / 100) * innerC
     : innerC;
-  const outerPalette = ringPalette(primaryPct);
-  const innerPalette = secondaryPct != null ? ringPalette(secondaryPct) : undefined;
+  const outerPalette = ringPalette(100-primaryPct);
+  const innerPalette = secondaryPct != null ? ringPalette(100-secondaryPct) : undefined;
   const outerCap = arcEndPoint(OUTER_R, primaryPct);
   const innerCap = secondaryPct != null ? arcEndPoint(INNER_R, secondaryPct) : undefined;
   const outerStartCap = startCapPoint(OUTER_R);
@@ -108,7 +108,7 @@ const WidgetGauge = ({ provider, primaryPct, secondaryPct }: WidgetGaugeProps) =
           strokeWidth="1"
         />
         <circle cx={CENTER} cy={CENTER} r={OUTER_R}
-          fill="none" stroke={trackColor(primaryPct)} strokeWidth={OUTER_STROKE} />
+          fill="none" stroke={trackColor(100-primaryPct)} strokeWidth={OUTER_STROKE} />
         <circle
           cx={outerStartCap.x}
           cy={outerStartCap.y}
@@ -137,7 +137,7 @@ const WidgetGauge = ({ provider, primaryPct, secondaryPct }: WidgetGaugeProps) =
         )}
         <circle cx={CENTER} cy={CENTER} r={INNER_R}
           fill="none"
-          stroke={secondaryPct != null ? trackColor(secondaryPct) : 'var(--widget-gauge-track-empty)'}
+          stroke={secondaryPct != null ? trackColor(100-secondaryPct) : 'var(--widget-gauge-track-empty)'}
           strokeWidth={INNER_STROKE} />
         {secondaryPct != null && (
           <>

@@ -61,7 +61,9 @@ pub async fn refresh_provider(
     };
 
     if let Some(previous) = store.get_snapshot(provider)? {
-        if is_fresh_live(&previous) {
+        if !(ctx.force_quota && matches!(provider, ProviderId::Codex | ProviderId::Antigravity))
+            && is_fresh_live(&previous)
+        {
             debug!(
                 "[{}] reusing snapshot fetched {}s ago instead of re-fetching",
                 provider.as_str(),

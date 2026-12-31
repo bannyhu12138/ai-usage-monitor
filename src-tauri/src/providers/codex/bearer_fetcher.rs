@@ -88,18 +88,16 @@ async fn parse_response(res: reqwest::Response) -> Result<CodexBearerWindow, Str
         .map_err(|e| format!("response parse error: {e}"))?;
     let rl = resp.rate_limit.ok_or("No rate_limit in response")?;
 
-    let primary = rl.primary_window.unwrap_or(Window {
-        used_percent: Some(0),
-        reset_at: None,
-    });
-    let secondary = rl.secondary_window.unwrap_or(Window {
-        used_percent: Some(0),
-        reset_at: None,
-    });
-
-    let session_pct = primary.used_percent.unwrap_or(0);
-    let weekly_pct = secondary.used_percent.unwrap_or(0);
-
+    let primary = rl.primary_window.ok_or("Missing Codex primary window")?;
+    let secondary = rl.secondary_window.ok_or("Missing Codex weekly window")?;
+    let session_pct = primary
+        .used_percent
+        .filter(|v| *v <= 100)
+        .ok_or("Missing session usage")?;
+    let weekly_pct = secondary
+        .used_percent
+        .filter(|v| *v <= 100)
+        .ok_or("Missing weekly usage")?;
     // API returns percentages; convert to used/limit for consistent display
     let session_limit = 100;
     let weekly_limit = 100;

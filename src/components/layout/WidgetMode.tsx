@@ -3,13 +3,13 @@ import { Gauge, History, RefreshCw } from 'lucide-react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import GlassPanel from '@/components/glass/GlassPanel';
 import WidgetActivityView from '@/components/layout/WidgetActivityView';
-import WidgetGauge, { arcColor } from '@/components/meters/WidgetGauge';
-import LimitEta, { forecastFor } from '@/components/meters/LimitEta';
+import WidgetGauge from '@/components/meters/WidgetGauge';
+import Remaining from '@/components/providers/Remaining';
 import { useUsageStore } from '@/stores/usageStore';
-import { ModelBreakdownEntry, ProviderId, ProviderStatus, RecentActivityEntry, UsageSnapshot, WindowType } from '@/types';
+import { ModelBreakdownEntry, ProviderId, ProviderStatus, RecentActivityEntry, UsageSnapshot } from '@/types';
 import { getProviderAccessState, providerAccessDotClass } from '@/utils/providerAccess';
 import { isTauriRuntime } from '@/utils/runtime';
-import { displayWindows, quotaGroupLabel, windowLabel } from '@/utils/usageWindows';
+import { ringWindows, remainingPct } from '@/utils/usageWindows';
 
 const meta: Record<ProviderId, { name: string; tint: 'claude' | 'codex' | 'antigravity' }> = {
   claude: { name: 'Claude', tint: 'claude' },
@@ -19,24 +19,7 @@ const meta: Record<ProviderId, { name: string; tint: 'claude' | 'codex' | 'antig
 
 const allProviders: ProviderId[] = ['claude', 'codex', 'antigravity'];
 
-const widgetWindowLabel = (windowType?: WindowType) => {
-  switch (windowType) {
-    case 'five_hour':
-      return '5H';
-    case 'seven_day':
-      return '7D';
-    case 'daily':
-      return 'DAY';
-    case 'monthly':
-      return 'MO';
-    case 'weekly':
-      return 'WK';
-    case 'session':
-      return 'SES';
-    default:
-      return 'WIN';
-  }
-};
+
 
 type WidgetModeProps = {
   snapshots: Record<ProviderId, UsageSnapshot | undefined>;
@@ -68,7 +51,6 @@ const WidgetMode = ({
     providers.includes('codex') ? 'codex' : providers[0] ?? 'codex'
   );
   const authStates = useUsageStore(s => s.authStates);
-  const allForecasts = useUsageStore((s) => s.forecasts);
 
   useEffect(() => {
     const enabled = providers.includes(activityProvider);
@@ -149,10 +131,9 @@ const WidgetMode = ({
           {providers.map((id) => {
             const snapshot = snapshots[id];
             const access = getProviderAccessState(statuses[id], snapshot, authStates[id]);
-            const [primary, secondary] = displayWindows(access.health === "active" ? snapshot : undefined);
-            const forecasts = allForecasts[id];
-            const primaryPct = Math.max(0, Math.min(100, primary?.utilization ?? 0));
-            const secondaryPct = secondary ? Math.max(0, Math.min(100, secondary.utilization ?? 0)) : undefined;
+            const [primary, secondary] = ringWindows(access.health === "active" ? snapshot : undefined);
+            const primaryPct = primary ? remainingPct(primary.utilization) : 0;
+            const secondaryPct = secondary ? remainingPct(secondary.utilization) : undefined;
             const emptyStateLabel = '—';
 
             return (
@@ -177,38 +158,7 @@ const WidgetMode = ({
 
                 <div className="widget-provider-metrics">
                   {snapshot && primary ? (
-                    <>
-                      <div className="widget-provider-complication">
-                        <div className="widget-provider-complication-head">
-                          <span className={`widget-provider-window-label${primary?.group ? ' grouped' : ''}`}>
-                            {quotaGroupLabel(primary?.group) || widgetWindowLabel(primary?.window_type)}
-                          </span>
-                          <span className="widget-provider-value" style={{ color: arcColor(primaryPct) }}>
-                            {primaryPct.toFixed(0)}%
-                          </span>
-                        </div>
-                        <div className="quota-timing">
-                          {primary?.group && <span className="quota-period">{windowLabel(primary).replace(" Window", "")}</span>}
-                          <LimitEta replacesReset resetsAt={primary?.resets_at} forecast={forecastFor(forecasts, primary)} className="widget-provider-reset" />
-                        </div>
-                      </div>
-                      {secondaryPct != null && (
-                        <div className="widget-provider-complication">
-                          <div className="widget-provider-complication-head">
-                            <span className={`widget-provider-window-label${secondary?.group ? ' grouped' : ''}`}>
-                              {quotaGroupLabel(secondary?.group) || widgetWindowLabel(secondary?.window_type)}
-                            </span>
-                            <span className="widget-provider-value" style={{ color: arcColor(secondaryPct) }}>
-                              {secondaryPct.toFixed(0)}%
-                            </span>
-                          </div>
-                          <div className="quota-timing">
-                            {secondary?.group && <span className="quota-period">{windowLabel(secondary).replace(" Window", "")}</span>}
-                            <LimitEta replacesReset resetsAt={secondary?.resets_at} forecast={forecastFor(forecasts, secondary)} className="widget-provider-reset" />
-                          </div>
-                        </div>
-                      )}
-                    </>
+                    <Remaining windows={snapshot.windows} small />
                   ) : (
                     <span className="widget-provider-empty" title={access.detail}>
                       {emptyStateLabel}
@@ -219,7 +169,7 @@ const WidgetMode = ({
                       className="widget-provider-status-badge"
                       style={{ color: access.color, borderColor: access.color }}
                     >
-                      {access.label}
+                      {primary ? '剩余' : access.label}
                     </span>
                   </div>
                 </div>

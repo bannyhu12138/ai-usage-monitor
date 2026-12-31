@@ -45,23 +45,11 @@ pub struct TrayState {
 /// Build the tooltip line shown on tray hover. Always lists all three
 /// providers in a fixed order so the layout is stable.
 fn format_tray_tooltip(snapshots: &[UsageSnapshot]) -> String {
-    let mut claude = 0.0;
-    let mut codex = 0.0;
-    let mut antigravity = 0.0;
-
-    for snapshot in snapshots {
-        let p = snapshot_percent(snapshot);
-        match snapshot.provider {
-            ProviderId::Claude => claude = p,
-            ProviderId::Codex => codex = p,
-            ProviderId::Antigravity => antigravity = p,
-        }
-    }
-
-    format!(
-        "OpenTokenMonitor\nClaude: {:.0}%  Codex: {:.0}%  Antigravity: {:.0}%",
-        claude, codex, antigravity
-    )
+    let lines = build_badges(TrayTitleMode::Percent, snapshots)
+        .into_iter()
+        .map(|b| b.tooltip)
+        .collect::<Vec<_>>();
+    format!("OpenTokenMonitor · 剩余额度\n{}", lines.join("\n"))
 }
 
 /// What the tray shows. `Percent` and `Cost` both draw the ring badges (the
@@ -109,7 +97,10 @@ pub fn build_badges(mode: TrayTitleMode, snapshots: &[UsageSnapshot]) -> Vec<Pro
         .into_iter()
         .filter_map(|provider| {
             let snapshot = snapshots.iter().find(|s| s.provider == provider)?;
-            if snapshot.stale || snapshot.headline_windows().is_empty() {
+            if snapshot.stale
+                || matches!(snapshot.source, crate::usage::models::DataSource::LocalLog)
+                || snapshot.headline_windows().is_empty()
+            {
                 return None;
             }
             let primary = snapshot_percent(snapshot);
@@ -125,7 +116,7 @@ pub fn build_badges(mode: TrayTitleMode, snapshots: &[UsageSnapshot]) -> Vec<Pro
                             .map(|g| format!("{g} "))
                             .unwrap_or_default(),
                         crate::alerts::format_window_label(w.window_type),
-                        w.utilization
+                        100.0 - w.utilization
                     )
                 })
                 .collect();
@@ -133,7 +124,7 @@ pub fn build_badges(mode: TrayTitleMode, snapshots: &[UsageSnapshot]) -> Vec<Pro
                 provider,
                 primary,
                 secondary,
-                tooltip: format!("{} — {}", provider_name(provider), windows.join(" · ")),
+                tooltip: format!("{} 剩余 — {}", provider_name(provider), windows.join(" · ")),
             })
         })
         .collect()
@@ -319,9 +310,9 @@ fn spawn_refresh_all(app: &AppHandle) {
     tauri::async_runtime::spawn(async move {
         usage_scanners::invalidate_activity_cache();
         let state = app_inner.state::<AppState>();
-        if let Ok(snapshots) =
-            aggregator::refresh_all(&state.registry, &state.store, &state.fetch_context()).await
-        {
+        let mut ctx = state.fetch_context();
+        ctx.force_quota = true;
+        if let Ok(snapshots) = aggregator::refresh_all(&state.registry, &state.store, &ctx).await {
             crate::post_refresh::on_snapshots_updated(&app_inner, &snapshots);
             let _ = app_inner.emit("usage-updated", snapshots);
         }
@@ -531,7 +522,10 @@ mod tests {
         assert_eq!(badges.len(), 2);
         assert_eq!(badges[0].provider, ProviderId::Claude);
         assert_eq!(badges[0].secondary, Some(92.0));
-        assert_eq!(badges[0].tooltip, "Claude — 5h window 72% · 7d window 92%");
+        assert_eq!(
+            badges[0].tooltip,
+            "Claude 剩余 — 5h window 28% · 7d window 8%"
+        );
         assert_eq!(badges[1].provider, ProviderId::Antigravity);
         assert_eq!(badges[1].secondary, None);
     }

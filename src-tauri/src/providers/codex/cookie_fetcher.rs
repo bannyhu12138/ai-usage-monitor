@@ -8,6 +8,7 @@ pub struct CodexCookieWindow {
     pub weekly_used: u64,
     pub weekly_limit: u64,
     pub resets_at: Option<DateTime<Utc>>,
+    pub weekly_resets_at: Option<DateTime<Utc>>,
 }
 
 pub async fn fetch_usage(cookie: &str) -> Result<CodexCookieWindow, String> {
@@ -29,13 +30,36 @@ pub async fn fetch_usage(cookie: &str) -> Result<CodexCookieWindow, String> {
     }
 
     let payload = res.json::<Value>().await.map_err(|e| e.to_string())?;
-    let session_used = find_num(&payload, &["session", "used", "current", "consumed"]).unwrap_or(0);
-    let session_limit = find_num(&payload, &["session", "limit", "max", "quota"]).unwrap_or(100);
-    let weekly_used = find_num(&payload, &["weekly", "used", "current", "consumed"]).unwrap_or(0);
-    let weekly_limit = find_num(&payload, &["weekly", "limit", "max", "quota"]).unwrap_or(1000);
-    let resets_at = find_text(&payload, &["resets_at", "reset_at", "next_reset"])
-        .and_then(|s| DateTime::parse_from_rfc3339(&s).ok())
-        .map(|d| d.with_timezone(&Utc));
+    let window = |key: &str, nested: &str| -> Result<(u64, u64), String> {
+        if let Some(used) = payload["rate_limit"][nested]["used_percent"]
+            .as_u64()
+            .filter(|v| *v <= 100)
+        {
+            return Ok((used, 100));
+        }
+        let used = payload[key]["used"].as_u64().ok_or("Missing Codex usage")?;
+        let limit = payload[key]["limit"]
+            .as_u64()
+            .filter(|v| *v > 0)
+            .ok_or("Missing Codex limit")?;
+        Ok((used, limit))
+    };
+    let (session_used, session_limit) = window("session", "primary_window")?;
+    let (weekly_used, weekly_limit) = window("weekly", "secondary_window")?;
+    let reset = |key: &str, nested: &str| {
+        let w = &payload["rate_limit"][nested];
+        w["reset_at"]
+            .as_i64()
+            .and_then(|ts| DateTime::from_timestamp(ts, 0))
+            .or_else(|| {
+                payload[key]["resets_at"]
+                    .as_str()
+                    .and_then(|v| DateTime::parse_from_rfc3339(v).ok())
+                    .map(|d| d.with_timezone(&Utc))
+            })
+    };
+    let resets_at = reset("session", "primary_window");
+    let weekly_resets_at = reset("weekly", "secondary_window");
 
     Ok(CodexCookieWindow {
         session_used,
@@ -43,75 +67,6 @@ pub async fn fetch_usage(cookie: &str) -> Result<CodexCookieWindow, String> {
         weekly_used,
         weekly_limit,
         resets_at,
+        weekly_resets_at,
     })
-}
-
-fn find_num(value: &Value, hints: &[&str]) -> Option<u64> {
-    flatten(value)
-        .into_iter()
-        .find(|(k, _)| hints.iter().any(|h| k.contains(h)))
-        .and_then(|(_, v)| v)
-}
-
-fn find_text(value: &Value, hints: &[&str]) -> Option<String> {
-    flatten_text(value)
-        .into_iter()
-        .find(|(k, _)| hints.iter().any(|h| k.contains(h)))
-        .map(|(_, v)| v)
-}
-
-fn flatten(value: &Value) -> Vec<(String, Option<u64>)> {
-    let mut out = Vec::new();
-    walk_num(value, "", &mut out);
-    out
-}
-
-fn flatten_text(value: &Value) -> Vec<(String, String)> {
-    let mut out = Vec::new();
-    walk_text(value, "", &mut out);
-    out
-}
-
-fn walk_num(value: &Value, path: &str, out: &mut Vec<(String, Option<u64>)>) {
-    match value {
-        Value::Object(map) => {
-            for (k, v) in map {
-                let next = if path.is_empty() {
-                    k.to_ascii_lowercase()
-                } else {
-                    format!("{path}.{}", k.to_ascii_lowercase())
-                };
-                walk_num(v, &next, out);
-            }
-        }
-        Value::Array(arr) => {
-            for (idx, item) in arr.iter().enumerate() {
-                walk_num(item, &format!("{path}.{idx}"), out);
-            }
-        }
-        Value::Number(n) => out.push((path.to_string(), n.as_u64())),
-        _ => {}
-    }
-}
-
-fn walk_text(value: &Value, path: &str, out: &mut Vec<(String, String)>) {
-    match value {
-        Value::Object(map) => {
-            for (k, v) in map {
-                let next = if path.is_empty() {
-                    k.to_ascii_lowercase()
-                } else {
-                    format!("{path}.{}", k.to_ascii_lowercase())
-                };
-                walk_text(v, &next, out);
-            }
-        }
-        Value::Array(arr) => {
-            for (idx, item) in arr.iter().enumerate() {
-                walk_text(item, &format!("{path}.{idx}"), out);
-            }
-        }
-        Value::String(s) => out.push((path.to_string(), s.to_string())),
-        _ => {}
-    }
 }

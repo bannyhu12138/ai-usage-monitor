@@ -130,7 +130,7 @@ fn band_coverage(r: f32, (inner, outer): (f32, f32)) -> f32 {
 fn draw_ring(img: &mut RgbaImage, band: (f32, f32), track_alpha: f32, pct: Option<f64>) {
     let c = BADGE_SIZE as f32 / 2.0;
     let (color, fraction) = match pct {
-        Some(p) => (arc_color(p), (p.clamp(0.0, 100.0) / 100.0) as f32),
+        Some(p) => (arc_color(p), ((100.0 - p.clamp(0.0, 100.0)) / 100.0) as f32),
         None => ([0x94, 0xa3, 0xb8], 0.0),
     };
     let sweep = fraction * std::f32::consts::TAU;
@@ -266,8 +266,8 @@ mod tests {
     }
 
     #[test]
-    fn progress_arc_covers_only_its_share() {
-        let img = render_badge(ProviderId::Claude, 25.0, None);
+    fn remaining_arc_covers_unused_share() {
+        let img = render_badge(ProviderId::Claude, 75.0, None);
         // Inside the first quarter: solid ring colour.
         let filled = outer_ring_px(&img, 45.0);
         assert_eq!(filled[3], 255);
@@ -294,7 +294,7 @@ mod tests {
 
     #[test]
     fn full_ring_is_closed() {
-        let img = render_badge(ProviderId::Codex, 100.0, None);
+        let img = render_badge(ProviderId::Codex, 0.0, None);
         for deg in [0.0, 90.0, 180.0, 270.0, 359.0] {
             assert_eq!(outer_ring_px(&img, deg)[3], 255, "gap at {deg}°");
         }

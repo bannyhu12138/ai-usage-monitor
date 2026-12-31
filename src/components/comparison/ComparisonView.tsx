@@ -94,7 +94,7 @@ const ComparisonRow = ({ provider, snapshot, cost, tokens, alerts, status, trend
       title={access.detail}
     >
       <div className="overview-card-gauge-wrap">
-        <WidgetGauge provider={provider} primaryPct={pct} />
+        <WidgetGauge provider={provider} primaryPct={headline ? 100-pct : 0} />
       </div>
 
       <div className="overview-card-body">
@@ -131,7 +131,7 @@ const ComparisonRow = ({ provider, snapshot, cost, tokens, alerts, status, trend
             <div className="overview-card-window-head">
               <span className="widget-provider-window-label">{fiveHour ? '5H' : 'NOW'}</span>
               <span className="overview-card-pct" style={{ color: arcColor(pct) }}>
-                {snapshot ? `${pct.toFixed(0)}%` : '—'}
+                {headline ? `剩余 ${(100-pct).toFixed(0)}%` : '—'}
               </span>
             </div>
             <LimitEta

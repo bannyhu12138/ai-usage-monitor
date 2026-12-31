@@ -23,6 +23,7 @@ pub struct FetchContext {
     pub api_keys: HashMap<ProviderId, String>,
     pub allow_cookie_strategy: bool,
     pub allow_cli_strategy: bool,
+    pub force_quota: bool,
 }
 
 // Hand-written so an accidental `{:?}` of the context never logs API keys.

@@ -189,17 +189,11 @@ pub async fn refresh_provider(
     app: AppHandle,
     state: State<'_, AppState>,
 ) -> Result<UsageSnapshot, String> {
-    if provider == ProviderId::Antigravity {
-        crate::providers::antigravity::retry_failed().await;
-    }
+    let mut ctx = state.fetch_context();
+    ctx.force_quota = true;
     usage_scanners::invalidate_activity_cache();
-    let snapshot = aggregator::refresh_provider(
-        &state.registry,
-        &state.store,
-        provider,
-        &state.fetch_context(),
-    )
-    .await?;
+    let snapshot =
+        aggregator::refresh_provider(&state.registry, &state.store, provider, &ctx).await?;
     let _ = app.emit("usage-updated", snapshot.clone());
     if let Ok(all) = state.store.get_all_snapshots() {
         on_snapshots_updated(&app, &all);
@@ -209,12 +203,14 @@ pub async fn refresh_provider(
 
 #[tauri::command]
 pub async fn refresh_all(
+    force: Option<bool>,
     app: AppHandle,
     state: State<'_, AppState>,
 ) -> Result<Vec<UsageSnapshot>, String> {
     usage_scanners::invalidate_activity_cache();
-    let snapshots =
-        aggregator::refresh_all(&state.registry, &state.store, &state.fetch_context()).await?;
+    let mut ctx = state.fetch_context();
+    ctx.force_quota = force.unwrap_or(false);
+    let snapshots = aggregator::refresh_all(&state.registry, &state.store, &ctx).await?;
     on_snapshots_updated(&app, &snapshots);
     let _ = app.emit("usage-updated", snapshots.clone());
     Ok(snapshots)

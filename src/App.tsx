@@ -203,7 +203,7 @@ const App = () => {
     try {
       // Refresh snapshots first, then hydrate the derived surfaces that depend on
       // the latest provider state.
-      await refreshAll();
+      await refreshAll(true);
       (await Promise.all(
         (['claude', 'codex', 'antigravity'] as ProviderId[]).flatMap((p) => [
           fetchCostHistory(p, trendDays),

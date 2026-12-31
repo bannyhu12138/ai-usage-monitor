@@ -139,7 +139,7 @@ const SettingsPage = () => {
   // the backend's build_badges (cost rows are keyed by UTC day).
   const trayPreviews = useMemo(() => {
     const live = providers.filter((p) => snapshots[p]?.windows.length && !snapshots[p]?.stale && snapshots[p]?.source !== "local_log").slice(0, 3);
-    const percent = live.map((p) => `${Math.round(snapshots[p]?.windows[0]?.utilization ?? 0)}%`).join(' · ');
+    const percent = live.map((p) => `${Math.round(100-(snapshots[p]?.windows[0]?.utilization ?? 0))}%`).join(' · ');
     const today = new Date().toISOString().slice(0, 10);
     const cost = live
       .map((p) => {
@@ -154,7 +154,7 @@ const SettingsPage = () => {
 
   const trayTitleOptions: { value: TrayTitleMode; label: string }[] = [
     { value: 'off', label: 'Off' },
-    { value: 'percent', label: 'Usage %' },
+    { value: 'percent', label: 'Remaining %' },
     { value: 'cost', label: "Today's cost" },
   ];
 

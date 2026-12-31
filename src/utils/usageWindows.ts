@@ -20,7 +20,7 @@ export const windowLabel = (window?: UsageWindow) => {
     case 'weekly':
       return 'Weekly';
     case 'session':
-      return 'Session';
+      return '5h Window';
     default:
       return 'Window';
   }
@@ -90,3 +90,12 @@ export const countdownLabel = (window?: UsageWindow) => {
   if (secs < 172_800) return `${Math.ceil(secs / 3_600)}h left`;
   return `${Math.ceil(secs / 86_400)}d left`;
 };
+
+export const remainingPct = (used: number) => Math.max(0, Math.min(100, 100-used));
+
+// Match the two group columns. Each ring shows the lowest remaining limit in that group.
+export function ringWindows(snapshot?: UsageSnapshot) {
+  const pair = displayWindows(snapshot);
+  if (quotaGroupLabel(pair[1]?.group) === 'GEMINI' && quotaGroupLabel(pair[0]?.group) !== 'GEMINI') pair.reverse();
+  return pair;
+}

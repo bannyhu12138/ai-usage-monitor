@@ -14,6 +14,7 @@ pub struct CodexCliWindow {
     pub weekly_used: u64,
     pub weekly_limit: u64,
     pub resets_at: Option<DateTime<Utc>>,
+    pub weekly_resets_at: Option<DateTime<Utc>>,
 }
 
 /// Upper bound on how long `codex --usage` may run. The caller holds the
@@ -36,16 +37,28 @@ pub async fn fetch_usage() -> Result<CodexCliWindow, String> {
     }
 
     let payload: Value = serde_json::from_slice(&output.stdout).map_err(|e| e.to_string())?;
-    let session_used = pick_u64(&payload, &["session", "used"]).unwrap_or(0);
-    let session_limit = pick_u64(&payload, &["session", "limit"]).unwrap_or(100);
-    let weekly_used = pick_u64(&payload, &["weekly", "used"]).unwrap_or(0);
-    let weekly_limit = pick_u64(&payload, &["weekly", "limit"]).unwrap_or(1000);
-    let resets_at = payload
-        .get("session")
-        .and_then(|v| v.get("resets_at"))
-        .and_then(Value::as_str)
-        .and_then(|s| DateTime::parse_from_rfc3339(s).ok())
-        .map(|d| d.with_timezone(&Utc));
+    let session_used =
+        pick_u64(&payload, &["session", "used"]).ok_or("Incomplete Codex CLI usage")?;
+    let session_limit =
+        pick_u64(&payload, &["session", "limit"]).ok_or("Incomplete Codex CLI usage")?;
+    let weekly_used =
+        pick_u64(&payload, &["weekly", "used"]).ok_or("Incomplete Codex CLI usage")?;
+    let weekly_limit =
+        pick_u64(&payload, &["weekly", "limit"]).ok_or("Incomplete Codex CLI usage")?;
+    let reset = |key: &str, nested: &str| {
+        let w = &payload["rate_limit"][nested];
+        w["reset_at"]
+            .as_i64()
+            .and_then(|ts| DateTime::from_timestamp(ts, 0))
+            .or_else(|| {
+                payload[key]["resets_at"]
+                    .as_str()
+                    .and_then(|v| DateTime::parse_from_rfc3339(v).ok())
+                    .map(|d| d.with_timezone(&Utc))
+            })
+    };
+    let resets_at = reset("session", "primary_window");
+    let weekly_resets_at = reset("weekly", "secondary_window");
 
     Ok(CodexCliWindow {
         session_used,
@@ -53,6 +66,7 @@ pub async fn fetch_usage() -> Result<CodexCliWindow, String> {
         weekly_used,
         weekly_limit,
         resets_at,
+        weekly_resets_at,
     })
 }
 

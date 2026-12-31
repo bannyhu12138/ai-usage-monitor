@@ -2,7 +2,7 @@ import AccountConnection from './AccountConnection';
 import ProviderLogo from '@/components/providers/ProviderLogo';
 import Sparkline from '@/components/charts/Sparkline';
 
-import LimitEta, { forecastFor } from '@/components/meters/LimitEta';
+import Remaining from '@/components/providers/Remaining';
 import {
   ModelBreakdownEntry,
   ProviderId,
@@ -12,7 +12,7 @@ import {
   UsageSnapshot,
 } from '@/types';
 import { getProviderAccessState, providerAccessDotClass } from '@/utils/providerAccess';
-import { displayWindows, quotaGroupLabel, windowLabel } from '@/utils/usageWindows';
+import { ringWindows, remainingPct } from '@/utils/usageWindows';
 import { useUsageStore } from '@/stores/usageStore';
 import { formatUsd, todayCostUsd } from '@/utils/format';
 
@@ -23,17 +23,7 @@ const providerMeta: Record<ProviderId, { label: string; tint: 'claude' | 'codex'
   antigravity: { label: 'Antigravity', tint: 'antigravity', color: '#b694ff' },
 };
 
-const widgetWindowLabel = (windowType?: string) => {
-  switch (windowType) {
-    case 'five_hour': return '5H';
-    case 'seven_day': return '7D';
-    case 'daily': return 'DAY';
-    case 'monthly': return 'MO';
-    case 'weekly': return 'WK';
-    case 'session': return 'SES';
-    default: return 'WIN';
-  }
-};
+
 
 const severityColor: Record<UsageAlert['severity'], string> = {
   warning: 'var(--severity-warning)',
@@ -62,11 +52,10 @@ const OverviewCard = ({ provider, snapshot, trend, breakdown = [], alerts = [], 
 
   const costToday = todayCostUsd(trend?.points);
   const authState = useUsageStore((s) => s.authStates[provider]);
-  const forecasts = useUsageStore((s) => s.forecasts[provider]);
   const access = getProviderAccessState(status, snapshot, authState);
-  const [primary, secondary] = displayWindows(access.health === 'active' ? snapshot : undefined);
-  const primaryPct = Math.max(0, Math.min(100, primary?.utilization ?? 0));
-  const secondaryPct = secondary ? Math.max(0, Math.min(100, secondary.utilization ?? 0)) : undefined;
+  const [primary, secondary] = ringWindows(access.health === 'active' ? snapshot : undefined);
+  const primaryPct = primary ? remainingPct(primary.utilization) : 0;
+  const secondaryPct = secondary ? remainingPct(secondary.utilization) : undefined;
   const healthClass = providerAccessDotClass(access.health);
 
   return (
@@ -94,7 +83,7 @@ const OverviewCard = ({ provider, snapshot, trend, breakdown = [], alerts = [], 
       </div>
 
       {/* Center: Identity + metrics */}
-      <div className="overview-card-body">
+      <div className={primary?.group ? "overview-card-body grouped-body" : "overview-card-body"}>
         <div className="overview-card-title-row">
 
           <button type="button" className="overview-card-title" onClick={onClick}>{meta.label}</button>
@@ -103,45 +92,14 @@ const OverviewCard = ({ provider, snapshot, trend, breakdown = [], alerts = [], 
             className="overview-card-status-badge"
             style={{ color: access.color, borderColor: access.color }}
           >
-            {access.label}
+            {primary && snapshot ? '剩余额度 · '+new Date(snapshot.fetched_at).toLocaleTimeString('zh-CN',{hour12:false})+' 更新' : access.label}
           </span>
         </div>
 
         {/* Usage windows */}
         <div className="overview-card-windows">
           {snapshot && primary ? (
-            <>
-              <div className="overview-card-window">
-                <div className="overview-card-window-head">
-                  <span className={`widget-provider-window-label${primary?.group ? ' grouped' : ''}`}>
-                    {quotaGroupLabel(primary?.group) || widgetWindowLabel(primary?.window_type)}
-                  </span>
-                  <span className="overview-card-pct" style={{ color: primaryPct > 80 ? "var(--severity-critical)" : undefined }}>
-                    {primaryPct.toFixed(0)}%
-                  </span>
-                </div>
-                <div className="quota-timing">
-                  {primary?.group && <span className="quota-period">{windowLabel(primary).replace(" Window", "")}</span>}
-                  <LimitEta replacesReset resetsAt={primary?.resets_at} forecast={forecastFor(forecasts, primary)} className="overview-card-reset" />
-                </div>
-              </div>
-              {secondaryPct != null && secondary && (
-                <div className="overview-card-window">
-                  <div className="overview-card-window-head">
-                    <span className={`widget-provider-window-label${secondary?.group ? ' grouped' : ''}`}>
-                      {quotaGroupLabel(secondary?.group) || widgetWindowLabel(secondary?.window_type)}
-                    </span>
-                    <span className="overview-card-pct" style={{ color: secondaryPct > 80 ? "var(--severity-critical)" : undefined }}>
-                      {secondaryPct.toFixed(0)}%
-                    </span>
-                  </div>
-                  <div className="quota-timing">
-                    {secondary?.group && <span className="quota-period">{windowLabel(secondary).replace(" Window", "")}</span>}
-                    <LimitEta replacesReset resetsAt={secondary?.resets_at} forecast={forecastFor(forecasts, secondary)} className="overview-card-reset" />
-                  </div>
-                </div>
-              )}
-            </>
+            <Remaining windows={snapshot.windows} />
           ) : (
             <AccountConnection provider={provider} />
           )}

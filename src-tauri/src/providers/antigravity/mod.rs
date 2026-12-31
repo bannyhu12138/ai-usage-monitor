@@ -1,5 +1,4 @@
 mod cli;
-pub(crate) use cli::retry_failed;
 mod descriptor;
 mod live_fetcher;
 
@@ -67,12 +66,12 @@ impl UsageProvider for AntigravityProvider {
         &self.descriptor
     }
 
-    async fn fetch_usage(&self, _ctx: &FetchContext) -> Result<UsageSnapshot, String> {
+    async fn fetch_usage(&self, ctx: &FetchContext) -> Result<UsageSnapshot, String> {
         if !antigravity_installed() {
             return Err("Antigravity not installed".into());
         }
         // Cached CLI data only wins once the language server has failed too.
-        let stale_cli = match cli::fetch().await {
+        let stale_cli = match cli::fetch(ctx.force_quota).await {
             Ok(snapshot) if !snapshot.stale => {
                 let summary = snapshot
                     .windows

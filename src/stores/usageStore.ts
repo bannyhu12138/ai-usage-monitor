@@ -46,7 +46,7 @@ type UsageState = {
   fetchSnapshot: (provider: ProviderId) => Promise<void>;
   fetchAll: () => Promise<void>;
   refreshProvider: (provider: ProviderId) => Promise<void>;
-  refreshAll: () => Promise<void>;
+  refreshAll: (force?: boolean) => Promise<void>;
   fetchCostHistory: (provider: ProviderId, days?: number) => Promise<void>;
   fetchTrend: (provider: ProviderId, days?: number) => Promise<void>;
   fetchModelBreakdown: (provider: ProviderId, days?: number) => Promise<void>;
@@ -129,11 +129,11 @@ export const useUsageStore = create<UsageState>((set, get) => ({
     set((state) => ({ snapshots: { ...state.snapshots, [provider]: snapshot } }));
   },
 
-  refreshAll: async () => {
+  refreshAll: async (force = false) => {
     if (!isTauriRuntime()) return;
     set({ loading: true, error: undefined });
     try {
-      const snapshots = await invoke<UsageSnapshot[]>('refresh_all');
+      const snapshots = await invoke<UsageSnapshot[]>('refresh_all', { force });
       // Reset from the empty shape first so disabled/missing providers do not
       // accidentally keep stale snapshots from a previous refresh.
       const map = { ...EMPTY_SNAPSHOTS };

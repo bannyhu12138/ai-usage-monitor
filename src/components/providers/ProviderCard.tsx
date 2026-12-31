@@ -216,13 +216,13 @@ const ProviderCard = ({
         <div className="pcard-left">
           <div className="pcard-gauge-section">
             <div className="pcard-gauge-wrap">
-              <WidgetGauge provider={providerId} primaryPct={primaryPct} secondaryPct={secondaryPct} />
+              <WidgetGauge provider={providerId} primaryPct={100-primaryPct} secondaryPct={secondaryPct == null ? undefined : 100-secondaryPct} />
             </div>
             <div className="pcard-gauge-legends">
               <div className="pcard-window-compact">
                 <span className="pcard-window-label">{groupPrefix(primary)}{windowLabel(primary)}</span>
                 <span className="pcard-window-pct" style={{ color: arcColor(primaryPct) }}>
-                  {primaryPct.toFixed(0)}%
+                  剩余 {(100-primaryPct).toFixed(0)}%
                 </span>
                 <ResetCountdown resetsAt={primary?.resets_at} className="pcard-reset" />
                 <LimitEta forecast={forecastFor(forecasts, primary)} className="pcard-reset" />
@@ -231,7 +231,7 @@ const ProviderCard = ({
                 <div className="pcard-window-compact">
                   <span className="pcard-window-label">{groupPrefix(secondary)}{windowLabel(secondary)}</span>
                   <span className="pcard-window-pct" style={{ color: arcColor(secondaryPct) }}>
-                    {secondaryPct.toFixed(0)}%
+                    剩余 {(100-secondaryPct).toFixed(0)}%
                   </span>
                   <ResetCountdown resetsAt={secondary?.resets_at} className="pcard-reset" />
                   <LimitEta forecast={forecastFor(forecasts, secondary)} className="pcard-reset" />
@@ -243,13 +243,13 @@ const ProviderCard = ({
           {/* Usage bars, or every quota tile when the provider reports groups */}
           {hasQuotaGroups(snapshot) ? <AntigravityQuotas snapshot={snapshot} /> : <div className="pcard-usage-panel">
             <div className="pcard-usage-row">
-              <UsageBar pct={primaryPct} label={windowLabel(primary)} />
+              <UsageBar pct={primaryPct} label={windowLabel(primary)+" 已用"} />
               <span className="pcard-usage-detail">{windowValueLabel(primary)}</span>
               {primary?.note && <span className="pcard-usage-note">{primary.note}</span>}
             </div>
             {secondary && (
               <div className="pcard-usage-row">
-                <UsageBar pct={secondaryPct ?? 0} label={windowLabel(secondary)} />
+                <UsageBar pct={secondaryPct ?? 0} label={windowLabel(secondary)+" 已用"} />
                 <span className="pcard-usage-detail">{windowValueLabel(secondary)}</span>
               </div>
             )}
