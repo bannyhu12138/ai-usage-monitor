@@ -6,7 +6,6 @@
 @import './styles/sidebar.css';
 @import './styles/settings.css';
 @import './styles/period.css';
-@import './styles/neon.css';
 
 * {
   box-sizing: border-box;

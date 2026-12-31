@@ -1,6 +1,8 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
+import "./styles/gannzilla-themes.css";
+import "./styles/neon.css";
 import App from "./App";
 import ErrorBoundary from "@/components/states/ErrorBoundary";
 

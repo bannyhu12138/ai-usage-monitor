@@ -2,13 +2,21 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Budget, ProviderId, PerProviderThresholds, RefreshCadence, TrayTitleMode, TrendPreset } from '@/types';
 
-type ThemeMode = 'light' | 'dark' | 'system';
+export const themeOptions = [
+  { value: 'neon', label: 'Neon' },
+  { value: 'trading-view', label: 'Trading View' },
+  { value: 'trading-view-light', label: 'Trading View Light' },
+  { value: 'autumn-maple', label: 'Autumn Maple' },
+  { value: 'crimson-gold', label: 'Crimson Gold' },
+] as const;
+
+export type ThemePalette = (typeof themeOptions)[number]['value'];
 
 type SettingsState = {
   enabledProviders: Record<ProviderId, boolean>;
   refreshCadence: RefreshCadence;
   apiKeys: Record<ProviderId, string>;
-  theme: ThemeMode;
+  theme: ThemePalette;
   sidebarCollapsed: boolean;
   launchAtStartup: boolean;
   // Global default window used for trend fetches, alerts, and the comparison
@@ -30,7 +38,7 @@ type SettingsState = {
   setProviderEnabled: (provider: ProviderId, enabled: boolean) => void;
   setRefreshCadence: (cadence: RefreshCadence) => void;
   setApiKey: (provider: ProviderId, key: string) => void;
-  setTheme: (theme: ThemeMode) => void;
+  setTheme: (theme: ThemePalette) => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
   setLaunchAtStartup: (enabled: boolean) => void;
   setTrendPreset: (preset: TrendPreset) => void;
@@ -51,7 +59,7 @@ export const useSettingsStore = create<SettingsState>()(
       enabledProviders: { claude: true, codex: true, antigravity: true, grok: true },
       refreshCadence: 'every2m',
       apiKeys: { claude: '', codex: '', antigravity: '', grok: '' },
-      theme: 'dark',
+      theme: 'neon',
       sidebarCollapsed: false,
       launchAtStartup: true,
       hydrated: false,
@@ -126,13 +134,16 @@ export const useSettingsStore = create<SettingsState>()(
       name: 'otm-settings-v2',
       // Bump when the persisted shape changes so `migrate` can run against
       // older stored payloads. v1 renamed the `gemini` provider to `antigravity`.
-      version: 3,
+      version: 4,
       // Old payloads keyed provider maps by `gemini`. Carry the user's saved
       // enabled/api-key prefs over to `antigravity` and drop the stale key so a
       // returning user doesn't land on an undefined provider tab.
       migrate: (persisted: unknown, fromVersion: number) => {
         const state = (persisted ?? {}) as Record<string, any>;
-        if (fromVersion < 3 && state.theme === "system") state.theme = "dark";
+        if (fromVersion < 4) {
+          if (state.theme === 'light') state.theme = 'trading-view-light';
+          else if (state.theme === 'dark' || state.theme === 'system') state.theme = 'neon';
+        }
         if (fromVersion < 1) {
           for (const key of ['enabledProviders', 'apiKeys'] as const) {
             const map = state[key];

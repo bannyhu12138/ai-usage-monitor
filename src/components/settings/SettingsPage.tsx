@@ -10,7 +10,7 @@ import DiagnosticsPanel from '@/components/states/DiagnosticsPanel';
 import ProviderLogo from '@/components/providers/ProviderLogo';
 import AboutPanel from '@/components/settings/AboutPanel';
 import { Budget, BudgetForecast, ExportFormat, PerProviderThresholds, ProviderId, RefreshCadence, TrayTitleMode } from '@/types';
-import { useSettingsStore } from '@/stores/settingsStore';
+import { useSettingsStore, themeOptions, type ThemePalette } from '@/stores/settingsStore';
 import { useUsageStore } from '@/stores/usageStore';
 import { getProviderAccessState } from '@/utils/providerAccess';
 
@@ -37,12 +37,6 @@ const providerAccents: Record<ProviderId, string> = {
   grok: '153 184 205',
 };
 
-const themeOptions = [
-  { value: 'system', label: 'System', note: 'Follow OS appearance', tag: 'Adaptive' },
-  { value: 'dark', label: 'Dark', note: 'Glass-heavy contrast', tag: 'Low glare' },
-  { value: 'light', label: 'Light', note: 'Bright desktop mode', tag: 'Airy' },
-] as const;
-
 const cadenceOptions: { value: RefreshCadence; label: string; note: string; badge: string; bars: number[] }[] = [
   { value: 'manual', label: 'Manual', note: 'On demand', badge: 'Hold', bars: [8, 14, 10, 6] },
   { value: 'every30s', label: '30s', note: 'Fastest', badge: 'Rapid', bars: [28, 38, 30, 20] },
@@ -58,7 +52,7 @@ type SettingsView = 'settings' | 'about';
 const formatCadenceLabel = (cadence: RefreshCadence) =>
   cadenceOptions.find((option) => option.value === cadence)?.label ?? cadence;
 
-const formatThemeLabel = (theme: 'system' | 'dark' | 'light') =>
+const formatThemeLabel = (theme: ThemePalette) =>
   themeOptions.find((option) => option.value === theme)?.label ?? theme;
 
 const formatFetchedAt = (value?: string) => {
@@ -132,7 +126,7 @@ const SettingsPage = () => {
   const activeCount = providers.filter((provider) => getProviderAccessState(statuses[provider], snapshots[provider], authStates[provider]).health === 'active').length;
 
   const surfaceCards = [
-    { key: 'theme', label: 'Theme', value: formatThemeLabel(theme), badge: theme === 'system' ? 'OS' : 'Fixed', icon: Palette },
+    { key: 'theme', label: 'Theme', value: formatThemeLabel(theme), badge: theme === 'trading-view-light' ? 'Light' : 'Dark', icon: Palette },
     { key: 'mode', label: 'Mode', value: 'Dashboard', badge: 'Full', icon: Monitor },
     { key: 'refresh', label: 'Refresh', value: formatCadenceLabel(refreshCadence), badge: refreshCadence === 'manual' ? 'Manual' : 'Auto', icon: RefreshCw },
     { key: 'providers', label: 'Sources', value: `${enabledCount}/4`, badge: `${activeCount} live`, icon: Server },
@@ -292,9 +286,9 @@ const SettingsPage = () => {
                     key={option.value}
                     className={`stg-theme-card ${isActive ? 'stg-theme-card-active' : ''}`}
                     onClick={() => setTheme(option.value)}
-                    title={option.note}
+                    aria-pressed={isActive}
                   >
-                    <div className={`stg-theme-preview stg-theme-preview-${option.value}`}>
+                    <div className="stg-theme-preview" data-palette={option.value}>
                       <span className="stg-theme-preview-bar" />
                       <div className="stg-theme-preview-cols">
                         <span className="stg-theme-preview-panel" />
@@ -302,7 +296,7 @@ const SettingsPage = () => {
                       </div>
                     </div>
                     <span className="stg-theme-label">{option.label}</span>
-                    <span className="stg-theme-tag">{isActive ? 'Active' : option.tag}</span>
+                    <span className="stg-theme-tag">{isActive ? 'Active' : 'Select'}</span>
                   </button>
                 );
               })}
