@@ -7,7 +7,7 @@ import ProjectOverview from '@/components/projects/ProjectOverview';
 import ProviderCard from '@/components/providers/ProviderCard';
 import ProviderOverview from '@/components/providers/ProviderOverview';
 import ComparisonView from '@/components/comparison/ComparisonView';
-import PeriodSelector from '@/components/overview/PeriodSelector';
+
 import SettingsPage from '@/components/settings/SettingsPage';
 import { PageId, ProviderId } from '@/types';
 import { useSettingsStore } from '@/stores/settingsStore';
@@ -346,9 +346,7 @@ const App = () => {
           refreshBusy={refreshBusy}
           onWidget={() => setWidgetMode(true)}
         />
-        <div className="app-header">
-          <PeriodSelector />
-        </div>
+
         <div className="main-content soft-scroll" style={page === 'overview' ? { display: 'flex', flexDirection: 'column', overflow: 'hidden' } : undefined}>
           {renderContent()}
         </div>

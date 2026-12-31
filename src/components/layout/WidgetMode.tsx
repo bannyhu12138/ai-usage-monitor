@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Gauge, History, RefreshCw } from 'lucide-react';
-import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import GlassPanel from '@/components/glass/GlassPanel';
 import WidgetActivityView from '@/components/layout/WidgetActivityView';
@@ -136,8 +135,8 @@ const WidgetMode = ({
               <button type="button" aria-label="Minimize" title="Minimize" className="window-btn window-btn-minimize"
                 onClick={() => { if (isTauriRuntime()) getCurrentWindow().minimize(); }}
               />
-              <button type="button" aria-label="Close" title="Close" className="window-btn window-btn-close"
-                onClick={() => { if (isTauriRuntime()) invoke('quit_app'); }}
+              <button type="button" aria-label="Close" title="Hide to menu bar" className="window-btn window-btn-close"
+                onClick={() => { if (isTauriRuntime()) getCurrentWindow().hide(); }}
               />
             </div>
           </div>

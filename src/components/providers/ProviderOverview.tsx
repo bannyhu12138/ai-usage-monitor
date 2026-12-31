@@ -27,7 +27,7 @@ const ProviderOverview = ({
   statuses,
   onNavigate,
 }: ProviderOverviewProps) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1, minHeight: 0 }}>
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: 1, minHeight: 0, overflowY: "auto", padding: 6 }}>
     {providers.map((id) => (
       <OverviewCard
         key={id}

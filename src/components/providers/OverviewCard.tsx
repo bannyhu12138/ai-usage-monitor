@@ -1,6 +1,6 @@
 import ProviderLogo from '@/components/providers/ProviderLogo';
 import Sparkline from '@/components/charts/Sparkline';
-import WidgetGauge, { arcColor } from '@/components/meters/WidgetGauge';
+
 import LimitEta, { forecastFor } from '@/components/meters/LimitEta';
 import {
   ModelBreakdownEntry,
@@ -17,9 +17,9 @@ import { formatUsd, todayCostUsd } from '@/utils/format';
 import { activateOnKey } from '@/components/glass/GlassPanel';
 
 const providerMeta: Record<ProviderId, { label: string; tint: 'claude' | 'codex' | 'antigravity'; color: string }> = {
-  claude: { label: 'Claude', tint: 'claude', color: '#d97757' },
-  codex: { label: 'Codex', tint: 'codex', color: '#10a37f' },
-  antigravity: { label: 'Antigravity', tint: 'antigravity', color: '#4f6bed' },
+  claude: { label: 'Claude', tint: 'claude', color: '#ff53af' },
+  codex: { label: 'Codex', tint: 'codex', color: '#00e5ff' },
+  antigravity: { label: 'Antigravity', tint: 'antigravity', color: '#b694ff' },
 };
 
 const widgetWindowLabel = (windowType?: string) => {
@@ -79,13 +79,27 @@ const OverviewCard = ({ provider, snapshot, trend, breakdown = [], alerts = [], 
     >
       {/* Left: Gauge */}
       <div className="overview-card-gauge-wrap">
-        <WidgetGauge provider={provider} primaryPct={primaryPct} secondaryPct={secondaryPct} />
+        <svg viewBox="0 0 112 112" width="100%" aria-hidden="true">
+          {Array.from({length:60}, (_,i) => (
+            <path key={i} d={i%5 ? 'M56 2v2' : 'M56 1v5'} transform={`rotate(${i*6} 56 56)`}
+              stroke="currentColor" opacity={i%5 ? .32 : .8} />
+          ))}
+          {[primaryPct,secondaryPct].map((pct,i) => pct == null ? null : (
+            <g key={i} transform="rotate(-90 56 56)" fill="none" strokeWidth={i ? 4 : 5}>
+              <circle cx="56" cy="56" r={44-i*10} stroke="currentColor" opacity=".19" className={i ? 'track-inner' : 'track-outer'} />
+              {!!pct && [false,true].map(core => <circle key={String(core)} cx="56" cy="56" r={44-i*10} pathLength="100"
+                strokeDasharray={`${pct} 100`} strokeLinecap="round"
+                stroke="currentColor" className={core ? 'quota-core' : i ? 'quota-inner' : 'quota-outer'} />)}
+            </g>
+          ))}
+        </svg>
+        <div className="dial-logo"><ProviderLogo provider={provider} size={28} /></div>
       </div>
 
       {/* Center: Identity + metrics */}
       <div className="overview-card-body">
         <div className="overview-card-title-row">
-          <ProviderLogo provider={provider} size={14} />
+
           <span className="overview-card-title">{meta.label}</span>
           <span className={`nav-tab-dot ${healthClass}`} />
           <span
@@ -105,7 +119,7 @@ const OverviewCard = ({ provider, snapshot, trend, breakdown = [], alerts = [], 
                   <span className={`widget-provider-window-label${primary?.group ? ' grouped' : ''}`}>
                     {groupPrefix(primary)}{widgetWindowLabel(primary?.window_type)}
                   </span>
-                  <span className="overview-card-pct" style={{ color: arcColor(primaryPct) }}>
+                  <span className="overview-card-pct" style={{ color: primaryPct > 80 ? "var(--severity-critical)" : undefined }}>
                     {primaryPct.toFixed(0)}%
                   </span>
                 </div>
@@ -117,7 +131,7 @@ const OverviewCard = ({ provider, snapshot, trend, breakdown = [], alerts = [], 
                     <span className={`widget-provider-window-label${secondary?.group ? ' grouped' : ''}`}>
                       {groupPrefix(secondary)}{widgetWindowLabel(secondary?.window_type)}
                     </span>
-                    <span className="overview-card-pct" style={{ color: arcColor(secondaryPct) }}>
+                    <span className="overview-card-pct" style={{ color: secondaryPct > 80 ? "var(--severity-critical)" : undefined }}>
                       {secondaryPct.toFixed(0)}%
                     </span>
                   </div>
@@ -163,12 +177,12 @@ const OverviewCard = ({ provider, snapshot, trend, breakdown = [], alerts = [], 
       {/* Right: Sparkline + cost */}
       <div className="overview-card-spark-col">
         <div className="overview-card-spark">
-          <Sparkline points={trend?.points ?? []} color={meta.color} height={36} />
+          <Sparkline points={trend?.points ?? []} color={meta.color} height={40} />
         </div>
         <div className="overview-card-cost-row">
-          <span className="overview-card-cost">{formatUsd(costToday)}</span>
+          <span className="overview-card-cost-label">Today</span><span className="overview-card-cost">{trend?.points.length ? formatUsd(costToday) : "—"}</span>
           <span className="overview-card-cost-label">
-            / {formatUsd(trend?.total_cost_usd ?? 0)} {trend?.days ?? 30}d
+            {trend ? `${trend.days}d · ${formatUsd(trend.total_cost_usd)}` : ""}
           </span>
         </div>
       </div>

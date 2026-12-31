@@ -53,7 +53,7 @@ export const useSettingsStore = create<SettingsState>()(
       enabledProviders: { claude: true, codex: true, antigravity: true },
       refreshCadence: 'every2m',
       apiKeys: { claude: '', codex: '', antigravity: '' },
-      theme: 'system',
+      theme: 'dark',
       widgetMode: false,
       sidebarCollapsed: false,
       launchAtStartup: true,
@@ -127,12 +127,13 @@ export const useSettingsStore = create<SettingsState>()(
       name: 'otm-settings-v2',
       // Bump when the persisted shape changes so `migrate` can run against
       // older stored payloads. v1 renamed the `gemini` provider to `antigravity`.
-      version: 2,
+      version: 3,
       // Old payloads keyed provider maps by `gemini`. Carry the user's saved
       // enabled/api-key prefs over to `antigravity` and drop the stale key so a
       // returning user doesn't land on an undefined provider tab.
       migrate: (persisted: unknown, fromVersion: number) => {
         const state = (persisted ?? {}) as Record<string, any>;
+        if (fromVersion < 3 && state.theme === "system") state.theme = "dark";
         if (fromVersion < 1) {
           for (const key of ['enabledProviders', 'apiKeys'] as const) {
             const map = state[key];

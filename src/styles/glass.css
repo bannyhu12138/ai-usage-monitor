@@ -1,13 +1,13 @@
 :root {
-  --bg-base: linear-gradient(160deg, #070d12 0%, #0c1b23 45%, #0d1726 100%);
+  --bg-base: radial-gradient(1200px 800px at 85% -10%, rgba(34,211,238,.18), transparent 60%), radial-gradient(900px 700px at -10% 110%, rgba(236,72,153,.16), transparent 55%), linear-gradient(160deg,#030712 0%,#050b16 50%,#0a1a2e 100%);
   /* Precomputed sRGB values (no color-mix()): color-mix is unsupported on
      older WebKit/WebView2; a custom property holding an unsupported function
      would make every consumer fall back to its initial value. */
-  --glass-bg: rgba(255, 255, 255, 0.1);
-  --glass-border: rgba(255, 255, 255, 0.26);
+  --glass-bg: rgba(11,18,32,.72);
+  --glass-border: rgba(34,211,238,.45);
   --glass-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
-  --text-primary: #e7f1f8;
-  --text-secondary: #a9bccb;
+  --text-primary: #e6f7ff;
+  --text-secondary: #94a3b8;
   --text-muted: #7f97a8;
   --control-bg: rgba(255, 255, 255, 0.088);
   --control-border-strong: rgba(255, 255, 255, 0.6);
@@ -17,9 +17,9 @@
   --toggle-track-on: rgba(255, 255, 255, 0.22);
   --toggle-track-off: rgba(0, 0, 0, 0.28);
   --toggle-knob: #ffffff;
-  --claude-tint: rgba(217, 119, 87, 0.22);
-  --codex-tint: rgba(16, 163, 127, 0.22);
-  --antigravity-tint: rgba(79, 107, 237, 0.22);
+  --claude-tint: rgba(236,72,153,.25);
+  --codex-tint: rgba(34,211,238,.25);
+  --antigravity-tint: rgba(245,158,11,.22);
   --radius-lg: 18px;
   --radius-md: 13px;
   --widget-card-shell:
@@ -307,3 +307,7 @@ select.glass-pill option {
     scroll-behavior: auto !important;
   }
 }
+
+/* GTA Neon theme (gann.osfine.com) */
+:root{--neon-cyan:#22d3ee;--neon-pink:#ec4899;--neon-amber:#f59e0b}
+

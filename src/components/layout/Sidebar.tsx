@@ -1,6 +1,6 @@
+import PeriodSelector from '@/components/overview/PeriodSelector';
 import { GitCompareArrows, FolderKanban, Home, RefreshCw, Settings2 } from 'lucide-react';
 import { useMemo } from 'react';
-import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import ProviderLogo from '@/components/providers/ProviderLogo';
 import { PageId, ProviderId } from '@/types';
@@ -65,8 +65,8 @@ const NavBar = ({ activePage, onNavigate, onRefresh, refreshBusy, onWidget }: Na
             <button type="button" aria-label="Minimize" title="Minimize" className="window-btn window-btn-minimize"
               onClick={() => { if (isTauriRuntime()) getCurrentWindow().minimize(); }}
             />
-            <button type="button" aria-label="Close" title="Close" className="window-btn window-btn-close"
-              onClick={() => { if (isTauriRuntime()) invoke('quit_app'); }}
+            <button type="button" aria-label="Close" title="Hide to menu bar" className="window-btn window-btn-close"
+              onClick={() => { if (isTauriRuntime()) getCurrentWindow().hide(); }}
             />
           </div>
         </div>
@@ -100,6 +100,7 @@ const NavBar = ({ activePage, onNavigate, onRefresh, refreshBusy, onWidget }: Na
           ) : null}
         </div>
 
+        <PeriodSelector />
         <div className="nav-pill-group nav-pill-group-right">
           {enabledProvidersFiltered.map(({ id, label, tint }) => {
             const access = getProviderAccessState(statuses[id], snapshots[id], authStates[id]);
