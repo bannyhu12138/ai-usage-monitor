@@ -98,12 +98,13 @@
 }
 
 [data-theme="dark"] .cmp-row .overview-card-window .overview-card-pct {
-  color: #7df9ff;
-  text-shadow: 0 0 8px rgba(0, 229, 255, 0.3);
+  color: #8efcff;
+  text-shadow: var(--cyan-glow);
 }
 
 [data-theme="dark"] .cmp-value {
   color: #edf3fc;
+  text-shadow: var(--title-glow);
 }
 
 @container (max-width: 420px) {
