@@ -61,7 +61,7 @@ export function UpdateChecker() {
     setStatus('正在下载');
     try {
       await invoke('download_and_open_update', { dmgUrl: release.dmg_url, dmgName: release.dmg_name });
-      setStatus('下载完成，应用将自动退出并打开安装映像...');
+      setStatus('下载完成，正在自动安装并重启...');
     } catch (error) {
       setStatus(`升级失败 · ${error}`);
     } finally {
@@ -75,7 +75,7 @@ export function UpdateChecker() {
     {release?.has_update && <>
       <p className="update-notes">{release.notes}</p>
       {release.dmg_url && release.dmg_name
-        ? <button disabled={busy} onClick={download}>下载并打开升级包</button>
+        ? <button disabled={busy} onClick={download}>一键下载并安装</button>
         : <p>此版本暂无适用的 DMG</p>}
     </>}
     <button onClick={() => dialog.current?.close()}>关闭</button>

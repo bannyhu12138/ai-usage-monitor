@@ -159,75 +159,54 @@ pub async fn download_and_open_update(
 
         const HELPER: &str = r#"
 APP="/Applications/OpenTokenMonitor.app"
-PLIST="$APP/Contents/Info.plist"
-BIN="$APP/Contents/MacOS/open-token-monitor"
-
-version() {
-    [ -f "$1" ] && /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$1" 2>/dev/null
-}
-mtime() {
-    stat -f %m "$BIN" 2>/dev/null || echo 0
-}
-mounted() {
-    for vol in /Volumes/OpenTokenMonitor*; do
-        [ -d "$vol" ] && return 0
-    done
-    return 1
-}
-
-BEFORE_VER=$(version "$PLIST")
-BEFORE_MTIME=$(mtime)
-sleep 1
-open "$1" || exit 1
-
-deadline=$(( $(date +%s) + 15 ))
-until mounted; do
-    [ "$(date +%s)" -lt "$deadline" ] || exit 0
-    sleep 1
-done
-TARGET_VER=$(version "$vol/OpenTokenMonitor.app/Contents/Info.plist")
-
-deadline=$(( $(date +%s) + 600 ))
-while :; do
-    mounted || exit 0
-    if [ -f "$PLIST" ] && [ -f "$BIN" ]; then
-        CUR_VER=$(version "$PLIST")
-        CUR_MTIME=$(mtime)
-        if [ -n "$TARGET_VER" ] && [ "$CUR_VER" = "$TARGET_VER" ] &&
-            { [ "$CUR_VER" != "$BEFORE_VER" ] || [ "$CUR_MTIME" != "$BEFORE_MTIME" ]; }; then
-            installed=true
-        elif [ -z "$TARGET_VER" ] && [ "$CUR_MTIME" -gt 0 ] && [ "$CUR_MTIME" != "$BEFORE_MTIME" ]; then
-            installed=true
-        else
-            installed=false
-        fi
-        if [ "$installed" = true ]; then
-            sleep 1
-            mounted || exit 0
-            [ -f "$BIN" ] && break
-        fi
-    fi
-    [ "$(date +%s)" -lt "$deadline" ] || exit 0
-    sleep 1
+attempt=0
+while [ "$attempt" -lt 20 ] && kill -0 "$2" 2>/dev/null; do
+    sleep 0.5
+    attempt=$((attempt + 1))
 done
 
-choice=$(osascript <<'APPLESCRIPT'
-set prompt to "检测到 OpenTokenMonitor 已安装到 Applications。" & linefeed & linefeed & "是否推出安装映像并将 DMG 移到废纸篓？"
-return button returned of (display dialog prompt with title "OpenTokenMonitor 更新完成" buttons {"保留映像", "推出并移到废纸篓"} default button "推出并移到废纸篓")
-APPLESCRIPT
-) || exit 1
-if [ "$choice" = "推出并移到废纸篓" ]; then
-    for vol in /Volumes/OpenTokenMonitor*; do
-        [ -d "$vol" ] || continue
-        hdiutil detach "$vol" -quiet || hdiutil detach "$vol" -force -quiet
-    done
-    osascript -e 'on run argv' -e 'tell application "Finder" to delete POSIX file (item 1 of argv)' -e 'end run' "$1"
-    [ -d /Applications/OpenTokenMonitor.app ] && open -a /Applications/OpenTokenMonitor.app
+cleanup() {
+    hdiutil detach "$MNT" -quiet || hdiutil detach "$MNT" -force -quiet
+    rmdir "$MNT" 2>/dev/null || true
+}
+fallback() {
+    cleanup
+    open "$1"
+    exit 1
+}
+
+MNT=$(mktemp -d /tmp/otm-update-XXXXXX) || { open "$1"; exit 1; }
+hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "$1" >/dev/null 2>&1 || fallback "$1"
+[ -d "$MNT/OpenTokenMonitor.app" ] || fallback "$1"
+
+# Preserve the previous installation if an earlier swap was interrupted.
+if [ ! -e "$APP" ] && [ -d "$APP.old" ]; then
+    mv "$APP.old" "$APP" || fallback "$1"
 fi
+rm -rf "$APP.new" "$APP.old" || fallback "$1"
+if ! ditto "$MNT/OpenTokenMonitor.app" "$APP.new"; then
+    rm -rf "$APP.new"
+    fallback "$1"
+fi
+if [ -e "$APP" ] && ! mv "$APP" "$APP.old"; then
+    rm -rf "$APP.new"
+    fallback "$1"
+fi
+if ! mv "$APP.new" "$APP"; then
+    [ -d "$APP.old" ] && mv "$APP.old" "$APP"
+    rm -rf "$APP.new"
+    fallback "$1"
+fi
+rm -rf "$APP.old"
+cleanup
+osascript -e 'on run argv' -e 'tell application "Finder" to delete POSIX file (item 1 of argv)' -e 'end run' "$1" >/dev/null 2>&1 || true
+pluginkit -a /Applications/OpenTokenMonitor.app/Contents/PlugIns/OpenTokenWidget.appex >/dev/null 2>&1 || true
+open -a /Applications/OpenTokenMonitor.app
 "#;
         Command::new("/bin/sh")
             .args(["-c", HELPER, "_"])
             .arg(&path)
+            .arg(std::process::id().to_string())
             .process_group(0)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
