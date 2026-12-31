@@ -4,7 +4,7 @@ import { History, RefreshCw } from 'lucide-react';
 import CostTrendChart from '@/components/charts/CostTrendChart';
 import RecentActivitySlides from '@/components/activity/RecentActivitySlides';
 import ProviderLogo from '@/components/providers/ProviderLogo';
-import WidgetGauge, { arcColor } from '@/components/meters/WidgetGauge';
+import NeonDial from '@/components/meters/NeonDial';
 import ResetCountdown from '@/components/meters/ResetCountdown';
 import LimitEta, { forecastFor } from '@/components/meters/LimitEta';
 import UsageInsights from '@/components/insights/UsageInsights';
@@ -27,10 +27,11 @@ import { displayWindows, groupPrefix, hasQuotaGroups, windowLabel, windowValueLa
 import { buildProjectSummaries } from '@/utils/projectActivity';
 import { formatUsd, todayCostUsd } from '@/utils/format';
 
-const providerMeta: Record<ProviderId, { name: string; tint: 'claude' | 'codex' | 'antigravity'; color: string; accent: string }> = {
+const providerMeta: Record<ProviderId, { name: string; tint: 'claude' | 'codex' | 'antigravity' | 'grok'; color: string; accent: string }> = {
   claude: { name: 'Claude', tint: 'claude', color: '#d97757', accent: '217 119 87' },
   codex: { name: 'Codex', tint: 'codex', color: '#10a37f', accent: '16 163 127' },
   antigravity: { name: 'Antigravity', tint: 'antigravity', color: '#4f6bed', accent: '79 107 237' },
+  grok: { name: 'Grok', tint: 'grok', color: '#99b8cd', accent: '153 184 205' },
 };
 
 const severityColor: Record<UsageAlert['severity'], string> = {
@@ -95,11 +96,13 @@ const ProviderCard = ({
       claude: providerId === 'claude' ? allRecentActivity.claude ?? [] : [],
       codex: providerId === 'codex' ? allRecentActivity.codex ?? [] : [],
       antigravity: providerId === 'antigravity' ? allRecentActivity.antigravity ?? [] : [],
+      grok: providerId === 'grok' ? allRecentActivity.grok ?? [] : [],
     };
     const providerOnlyCostHistory: Record<ProviderId, CostEntry[]> = {
       claude: providerId === 'claude' ? costHistory.claude ?? [] : [],
       codex: providerId === 'codex' ? costHistory.codex ?? [] : [],
       antigravity: providerId === 'antigravity' ? costHistory.antigravity ?? [] : [],
+      grok: providerId === 'grok' ? costHistory.grok ?? [] : [],
     };
     return buildProjectSummaries(providerOnlyActivity, providerOnlyCostHistory, {
       maxProjects: 12,
@@ -216,12 +219,12 @@ const ProviderCard = ({
         <div className="pcard-left">
           <div className="pcard-gauge-section">
             <div className="pcard-gauge-wrap">
-              <WidgetGauge provider={providerId} primaryPct={100-primaryPct} secondaryPct={secondaryPct == null ? undefined : 100-secondaryPct} />
+              <NeonDial provider={providerId} primaryPct={primary && !primary.disabled ? 100-primaryPct : 0} secondaryPct={secondaryPct == null || secondary?.disabled ? undefined : 100-secondaryPct} />
             </div>
             <div className="pcard-gauge-legends">
               <div className="pcard-window-compact">
                 <span className="pcard-window-label">{groupPrefix(primary)}{windowLabel(primary)}</span>
-                <span className="pcard-window-pct" style={{ color: arcColor(primaryPct) }}>
+                <span className="pcard-window-pct" data-tone={primary?.disabled ? 'disabled' : primaryPct >= 100 ? 'exhausted' : primary?.window_type === 'weekly' || primary?.window_type === 'seven_day' ? 'weekly' : 'primary'}>
                   剩余 {(100-primaryPct).toFixed(0)}%
                 </span>
                 <ResetCountdown resetsAt={primary?.resets_at} className="pcard-reset" />
@@ -230,7 +233,7 @@ const ProviderCard = ({
               {secondary && secondaryPct != null && (
                 <div className="pcard-window-compact">
                   <span className="pcard-window-label">{groupPrefix(secondary)}{windowLabel(secondary)}</span>
-                  <span className="pcard-window-pct" style={{ color: arcColor(secondaryPct) }}>
+                  <span className="pcard-window-pct" data-tone={secondary.disabled ? 'disabled' : secondaryPct >= 100 ? 'exhausted' : 'weekly'}>
                     剩余 {(100-secondaryPct).toFixed(0)}%
                   </span>
                   <ResetCountdown resetsAt={secondary?.resets_at} className="pcard-reset" />

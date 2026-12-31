@@ -40,7 +40,7 @@ export const useKeyboardShortcuts = (
         return;
       }
 
-      const digitProvider: Record<string, ProviderId> = { '1': 'claude', '2': 'codex', '3': 'antigravity' };
+      const digitProvider: Record<string, ProviderId> = { '1': 'claude', '2': 'codex', '3': 'antigravity', '4': 'grok' };
       const target = digitProvider[event.key];
       if (target) {
         if (enabledProviders?.[target] !== false) setPage(target);

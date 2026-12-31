@@ -2,7 +2,7 @@ import ResetCountdown from '@/components/meters/ResetCountdown';
 import LimitEta, { forecastFor } from '@/components/meters/LimitEta';
 import { UsageSnapshot } from '@/types';
 import { useUsageStore } from '@/stores/usageStore';
-import { arcColor } from '@/components/meters/WidgetGauge';
+
 
 type Props = { snapshot: UsageSnapshot };
 
@@ -27,7 +27,7 @@ export default function AntigravityQuotas({ snapshot }: Props) {
           const label = type === 'five_hour' ? '5H' : 'WK';
           const forecast = forecastFor(forecasts, quota);
           return <div className="overview-card-window antigravity-quota-tile" key={quota.quota_id || type} title={`${pct.toFixed(2)}% consumed · ${(100-pct).toFixed(2)}% remaining`}>
-            <div className="overview-card-window-head"><span className="widget-provider-window-label">{label}</span><strong className="overview-card-pct" style={{ color: quota.disabled ? 'var(--text-tertiary)' : arcColor(pct) }}>{quota.disabled ? '—' : `${(100-pct).toFixed(0)}%`}</strong></div>
+            <div className="overview-card-window-head"><span className="widget-provider-window-label">{label}</span><strong className="overview-card-pct" data-tone={quota.disabled ? 'disabled' : pct >= 100 ? 'exhausted' : type}>{quota.disabled ? '—' : `${(100-pct).toFixed(0)}%`}</strong></div>
             <span className={`antigravity-quota-state ${quota.disabled ? 'disabled' : pct >= 100 ? 'exhausted' : ''}`}>{quota.disabled ? 'DISABLED' : pct >= 100 ? 'EXHAUSTED' : `剩余`}</span>
             <span className="antigravity-reset" title={quota.resets_at ? new Date(quota.resets_at).toLocaleString() : 'Reset time unavailable'}>{quota.disabled ? '—' : quota.resets_at ? <ResetCountdown resetsAt={quota.resets_at} /> : 'RESET UNKNOWN'}</span>
             {!quota.disabled && <LimitEta forecast={forecast} className="overview-card-reset" />}

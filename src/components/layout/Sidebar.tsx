@@ -6,7 +6,7 @@ import ProviderLogo from '@/components/providers/ProviderLogo';
 import { PageId, ProviderId } from '@/types';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useUsageStore } from '@/stores/usageStore';
-import { getProviderAccessState, providerAccessDotClass } from '@/utils/providerAccess';
+import { isProviderConnected, getProviderAccessState, providerAccessDotClass } from '@/utils/providerAccess';
 import { isTauriRuntime } from '@/utils/runtime';
 
 type NavBarProps = {
@@ -20,6 +20,7 @@ const providers: { id: ProviderId; label: string; tint: string }[] = [
   { id: 'claude', label: 'Claude', tint: 'claude' },
   { id: 'codex', label: 'Codex', tint: 'codex' },
   { id: 'antigravity', label: 'Antigravity', tint: 'antigravity' },
+  { id: 'grok', label: 'Grok', tint: 'grok' },
 ];
 
 const NavBar = ({ activePage, onNavigate, onRefresh, refreshBusy }: NavBarProps) => {
@@ -29,8 +30,8 @@ const NavBar = ({ activePage, onNavigate, onRefresh, refreshBusy }: NavBarProps)
   const authStates = useUsageStore((s) => s.authStates);
 
   const enabledProvidersFiltered = useMemo(
-    () => providers.filter(({ id }) => enabledProviders[id]),
-    [enabledProviders]
+    () => providers.filter(({ id }) => enabledProviders[id] && isProviderConnected(statuses[id], snapshots[id], authStates[id])),
+    [enabledProviders, statuses, snapshots, authStates]
   );
 
   return (

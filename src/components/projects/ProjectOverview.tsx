@@ -91,12 +91,14 @@ const providerColors: Record<ProviderId, string> = {
   claude: '#d97757',
   codex: '#10a37f',
   antigravity: '#4f6bed',
+  grok: '#99b8cd',
 };
 
 const providerAccents: Record<ProviderId, string> = {
   claude: '217 119 87',
   codex: '16 163 127',
   antigravity: '79 107 237',
+  grok: '153 184 205',
 };
 
 // Exact projects first (they carry real cost), each enriched with the recent

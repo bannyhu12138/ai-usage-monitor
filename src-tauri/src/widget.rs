@@ -14,7 +14,7 @@ struct Row {
     stale: bool,
 }
 fn rows(snapshots: &[UsageSnapshot]) -> Vec<Row> {
-    let mut out: Vec<Row> = ["claude", "codex", "gemini", "shared"]
+    let mut out: Vec<Row> = ["claude", "codex", "gemini", "shared", "grok"]
         .into_iter()
         .map(|key| Row {
             key,
@@ -33,6 +33,7 @@ fn rows(snapshots: &[UsageSnapshot]) -> Vec<Row> {
             let index = match s.provider {
                 ProviderId::Claude => 0,
                 ProviderId::Codex => 1,
+                ProviderId::Grok => 4,
                 ProviderId::Antigravity => {
                     let g = w.group.as_deref().unwrap_or("").to_ascii_lowercase();
                     if g.contains("gemini") {
@@ -56,6 +57,7 @@ fn rows(snapshots: &[UsageSnapshot]) -> Vec<Row> {
             row.stale = s.stale;
         }
     }
+    out.retain(|r| r.short.is_some() || r.week.is_some());
     out
 }
 pub fn publish(base: &Path, snapshots: &[UsageSnapshot]) -> std::io::Result<()> {
@@ -98,10 +100,19 @@ mod tests {
             fetched_at: chrono::Utc::now(),
         };
         let data = rows(&[s.clone()]);
-        assert_eq!(data[2].week, Some(0));
-        assert_eq!(data[2].short, None);
+        assert_eq!(data.len(), 1);
+        assert_eq!(data[0].key, "gemini");
+        assert_eq!(data[0].week, Some(0));
+        assert_eq!(data[0].short, None);
         assert!(!serde_json::to_string(&data).unwrap().contains("private"));
+        s.provider = ProviderId::Grok;
+        s.source = DataSource::Cookie;
+        s.windows[0].window_type = WindowType::Session;
+        let grok = rows(std::slice::from_ref(&s));
+        assert_eq!(grok.len(), 1);
+        assert_eq!(grok[0].key, "grok");
+        assert_eq!(grok[0].short, Some(0));
         s.source = DataSource::LocalLog;
-        assert_eq!(rows(&[s])[2].week, None);
+        assert!(rows(&[s]).is_empty());
     }
 }

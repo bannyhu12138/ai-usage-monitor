@@ -7,22 +7,25 @@ pub enum ProviderId {
     Claude,
     Codex,
     Antigravity,
+    Grok,
 }
 
 impl ProviderId {
     pub fn as_str(&self) -> &'static str {
         match self {
+            Self::Grok => "grok",
             Self::Claude => "claude",
             Self::Codex => "codex",
             Self::Antigravity => "antigravity",
         }
     }
 
-    pub fn all() -> [ProviderId; 3] {
+    pub fn all() -> [ProviderId; 4] {
         [
             ProviderId::Claude,
             ProviderId::Codex,
             ProviderId::Antigravity,
+            ProviderId::Grok,
         ]
     }
 }

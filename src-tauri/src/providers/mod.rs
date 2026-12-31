@@ -9,6 +9,7 @@ pub mod antigravity;
 pub mod auth;
 pub mod claude;
 pub mod codex;
+pub mod grok;
 pub mod registry;
 
 #[derive(Debug, Clone)]

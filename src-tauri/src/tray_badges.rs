@@ -56,6 +56,7 @@ fn logo_bytes(provider: ProviderId) -> &'static [u8] {
     match provider {
         ProviderId::Claude => include_bytes!("../../public/providers/claude-ai-icon.png"),
         ProviderId::Codex => include_bytes!("../../public/providers/chatgpt-icon.png"),
+        ProviderId::Grok => include_bytes!("../../public/providers/grok-icon.png"),
         ProviderId::Antigravity => include_bytes!("../../public/providers/antigravity-icon.png"),
     }
 }

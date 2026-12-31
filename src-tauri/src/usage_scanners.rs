@@ -615,6 +615,7 @@ pub fn scan_recent_activity(provider: ProviderId, limit: usize) -> Vec<RecentAct
     let result = match provider {
         ProviderId::Codex => scan_codex_recent_activity(limit),
         ProviderId::Claude => scan_claude_recent_activity(limit),
+        ProviderId::Grok => Vec::new(),
         ProviderId::Antigravity => scan_antigravity_recent_activity(limit),
     };
 

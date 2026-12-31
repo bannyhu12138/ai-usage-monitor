@@ -13,24 +13,27 @@ import { useSettingsStore } from '@/stores/settingsStore';
 import { useUsageStore } from '@/stores/usageStore';
 import { getProviderAccessState } from '@/utils/providerAccess';
 
-const providers: ProviderId[] = ['claude', 'codex', 'antigravity'];
+const providers: ProviderId[] = ['claude', 'codex', 'antigravity', 'grok'];
 
 const providerLabels: Record<ProviderId, string> = {
   claude: 'Claude',
   codex: 'Codex',
   antigravity: 'Antigravity',
+  grok: 'Grok',
 };
 
 const placeholders: Record<ProviderId, string> = {
   claude: 'Auto-detected from ~/.claude',
   codex: 'Auto-detected from ~/.codex',
   antigravity: 'Antigravity API key (for OAuth)',
+  grok: 'grok.com Cookie',
 };
 
 const providerAccents: Record<ProviderId, string> = {
   claude: '217 119 87',
   codex: '16 163 127',
   antigravity: '79 107 237',
+  grok: '153 184 205',
 };
 
 const themeOptions = [
@@ -122,22 +125,22 @@ const SettingsPage = () => {
   const budgetsForecast = useUsageStore((s) => s.budgetsForecast);
   const setApiKeyRemote = useUsageStore((s) => s.setApiKey);
   const setCadenceRemote = useUsageStore((s) => s.setCadence);
-  const refreshProvider = useUsageStore((s) => s.refreshProvider);
+  const [keyError, setKeyError] = useState<ProviderId>();
 
   const enabledCount = providers.filter((provider) => enabledProviders[provider]).length;
-  const activeCount = providers.filter((provider) => statuses[provider]?.health === 'active').length;
+  const activeCount = providers.filter((provider) => getProviderAccessState(statuses[provider], snapshots[provider], authStates[provider]).health === 'active').length;
 
   const surfaceCards = [
     { key: 'theme', label: 'Theme', value: formatThemeLabel(theme), badge: theme === 'system' ? 'OS' : 'Fixed', icon: Palette },
     { key: 'mode', label: 'Mode', value: 'Dashboard', badge: 'Full', icon: Monitor },
     { key: 'refresh', label: 'Refresh', value: formatCadenceLabel(refreshCadence), badge: refreshCadence === 'manual' ? 'Manual' : 'Auto', icon: RefreshCw },
-    { key: 'providers', label: 'Sources', value: `${enabledCount}/3`, badge: `${activeCount} live`, icon: Server },
+    { key: 'providers', label: 'Sources', value: `${enabledCount}/4`, badge: `${activeCount} live`, icon: Server },
   ] as const;
 
   // Live previews of the text beside each provider's ring badge, mirroring
   // the backend's build_badges (cost rows are keyed by UTC day).
   const trayPreviews = useMemo(() => {
-    const live = providers.filter((p) => snapshots[p]?.windows.length && !snapshots[p]?.stale && snapshots[p]?.source !== "local_log").slice(0, 3);
+    const live = providers.filter((p) => snapshots[p]?.windows.length && !snapshots[p]?.stale && snapshots[p]?.source !== "local_log");
     const percent = live.map((p) => `${Math.round(100-(snapshots[p]?.windows[0]?.utilization ?? 0))}%`).join(' · ');
     const today = new Date().toISOString().slice(0, 10);
     const cost = live
@@ -159,8 +162,12 @@ const SettingsPage = () => {
 
   const saveKey = async (provider: ProviderId) => {
     const key = apiKeys[provider];
-    await setApiKeyRemote(provider, key);
-    await refreshProvider(provider);
+    setKeyError(undefined);
+    try {
+      await setApiKeyRemote(provider, key.trim());
+    } catch {
+      setKeyError(provider);
+    }
   };
 
   // A1 — optimistically update the store, then persist the per-provider alert
@@ -395,16 +402,17 @@ const SettingsPage = () => {
                         value={apiKeys[provider]}
                         onChange={(value) => setApiKeyLocal(provider, value)}
                         placeholder={placeholders[provider]}
-                        aria-label={`${providerLabels[provider]} API key`}
+                        aria-label={placeholders[provider]}
                         monospace
                       />
                       <GlassButton variant="primary" size="sm" onClick={() => saveKey(provider)}>
                         Save
                       </GlassButton>
                     </div>
+                    {keyError === provider && <span role="alert">保存或检测失败，请检查凭据。</span>}
                     <div className="stg-provider-footer">
                       <span>{formatFetchedAt(snapshot?.fetched_at)}</span>
-                      <span>{snapshot?.stale ? 'stale' : 'live'}</span>
+                      <span>{!snapshot ? '—' : snapshot.stale ? 'stale' : 'live'}</span>
                       {snapshot && <span>{snapshot.source}</span>}
                     </div>
                   </div>

@@ -39,7 +39,7 @@ const App = () => {
   const trayTitleMode = useSettingsStore((s) => s.trayTitleMode);
 
   const isProviderPage = (target: PageId): target is ProviderId =>
-    target === 'claude' || target === 'codex' || target === 'antigravity';
+    target === 'claude' || target === 'codex' || target === 'antigravity' || target === 'grok';
 
   const snapshots = useUsageStore((s) => s.snapshots);
   const costHistory = useUsageStore((s) => s.costHistory);
@@ -74,7 +74,7 @@ const App = () => {
   useLaunchAtStartupSync(launchAtStartup, settingsHydrated);
 
   const activeProviders = useMemo(
-    () => (['claude', 'codex', 'antigravity'] as ProviderId[]).filter((p) => enabledProviders[p]),
+    () => (['claude', 'codex', 'antigravity', 'grok'] as ProviderId[]).filter((p) => enabledProviders[p]),
     [enabledProviders]
   );
 
@@ -87,7 +87,7 @@ const App = () => {
 
   // Eagerly fetch trends for all providers so overview sparklines load fast
   useEffect(() => {
-    (['claude', 'codex', 'antigravity'] as ProviderId[]).forEach((p) => {
+    (['claude', 'codex', 'antigravity', 'grok'] as ProviderId[]).forEach((p) => {
       fetchCostHistory(p, trendDays);
       fetchTrend(p, trendDays);
       fetchModelBreakdown(p, trendDays);
@@ -113,7 +113,7 @@ const App = () => {
     activeProviders,
     snapshots.claude?.fetched_at,
     snapshots.codex?.fetched_at,
-    snapshots.antigravity?.fetched_at,
+    snapshots.antigravity?.fetched_at, snapshots.grok?.fetched_at,
     fetchUsageReport,
     fetchForecasts,
     trendDays,
@@ -121,7 +121,7 @@ const App = () => {
 
   // Exact per-project / per-session usage for the Projects page and the
   // provider detail page, kept fresh as new snapshots arrive.
-  const latestFetch = [snapshots.claude?.fetched_at, snapshots.codex?.fetched_at, snapshots.antigravity?.fetched_at].join('|');
+  const latestFetch = [snapshots.claude?.fetched_at, snapshots.codex?.fetched_at, snapshots.antigravity?.fetched_at, snapshots.grok?.fetched_at].join('|');
   useEffect(() => {
     if (page === 'projects') {
       fetchProjectUsage(trendDays);
@@ -149,7 +149,7 @@ const App = () => {
   useEffect(() => {
     if (!settingsHydrated) return;
     const settings = useSettingsStore.getState();
-    (['claude', 'codex', 'antigravity'] as ProviderId[]).forEach((provider) => {
+    (['claude', 'codex', 'antigravity', 'grok'] as ProviderId[]).forEach((provider) => {
       const thresholds = settings.perProviderThresholds[provider];
       invoke('set_thresholds', {
         provider,
@@ -199,7 +199,7 @@ const App = () => {
       // the latest provider state.
       await refreshAll(true);
       (await Promise.all(
-        (['claude', 'codex', 'antigravity'] as ProviderId[]).flatMap((p) => [
+        (['claude', 'codex', 'antigravity', 'grok'] as ProviderId[]).flatMap((p) => [
           fetchCostHistory(p, trendDays),
           fetchTrend(p, trendDays),
           fetchModelBreakdown(p, trendDays),
@@ -237,7 +237,7 @@ const App = () => {
       );
     }
 
-    if (loading && !snapshots.claude && !snapshots.codex && !snapshots.antigravity) {
+    if (loading && !snapshots.claude && !snapshots.codex && !snapshots.antigravity && !snapshots.grok) {
       return <LoadingState />;
     }
 

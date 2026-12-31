@@ -6,7 +6,7 @@ type UsageMeterProps = {
   detail?: string;
   note?: string;
   resetsAt?: string;
-  providerTint: 'claude' | 'codex' | 'antigravity';
+  providerTint: 'claude' | 'codex' | 'antigravity' | 'grok';
   size?: number;
 };
 

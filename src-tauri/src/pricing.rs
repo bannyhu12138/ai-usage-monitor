@@ -631,6 +631,7 @@ pub fn price_status(provider: ProviderId, model: &str) -> PriceStatus {
             }),
             codex_rates(model).is_some(),
         ),
+        ProviderId::Grok => (false, false),
         ProviderId::Antigravity => {
             let id = m.replace('.', "-");
             let id = id
@@ -678,6 +679,7 @@ pub fn cache_savings_usd(
 /// input rate, so their write rate is the input rate. `None` for unknown ids.
 pub fn cache_rates(provider: ProviderId, model: &str, day: &str) -> Option<(f64, f64, f64)> {
     match provider {
+        ProviderId::Grok => None,
         ProviderId::Claude => {
             claude_rates(model).map(|(input, read, write, _)| (input, read, write))
         }

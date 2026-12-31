@@ -3,7 +3,7 @@ import ProviderLogo from '@/components/providers/ProviderLogo';
 import { ProviderId, ProviderStatus, UsageAlert, UsageSnapshot } from '@/types';
 import { getProviderAccessState } from '@/utils/providerAccess';
 
-const providers: ProviderId[] = ['claude', 'codex', 'antigravity'];
+const providers: ProviderId[] = ['claude', 'codex', 'antigravity', 'grok'];
 
 type DiagnosticsPanelProps = {
   statuses: Record<ProviderId, ProviderStatus | undefined>;

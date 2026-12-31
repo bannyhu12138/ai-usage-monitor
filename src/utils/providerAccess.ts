@@ -41,3 +41,8 @@ export const getProviderAccessState = (
   }
   return { health: 'waiting', label: '额度暂不可用', detail: snapshot?.stale ? '上次读取的额度已过期' : '暂时无法读取实时额度', color: '#ff944f' };
 };
+
+export function isProviderConnected(status?: ProviderStatus, snapshot?: UsageSnapshot, authState?: AuthState) {
+  const access = getProviderAccessState(status, snapshot, authState);
+  return access.health === 'active' || Boolean(snapshot?.windows.length && snapshot.source !== 'local_log');
+}

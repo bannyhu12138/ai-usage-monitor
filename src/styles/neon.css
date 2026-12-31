@@ -212,3 +212,38 @@ button.overview-card-title {
 .mini .quota-line { height:13px; justify-content:space-between; font-size:8px; }
 .mini b,.mini .quota-line strong { font-size:9px; }
 @media(max-width:760px){.quota-line { gap:3px; }.quota-line strong {font-size:13px}.quota-clock {font-size:8px}}
+
+/* Vice Neon — shared dial and provider details */
+.neon-dial { position:relative; line-height:0; }
+.neon-dial svg { overflow:visible; }
+.pcard-gauge-wrap { width:clamp(78px, 15vw, 106px); color:var(--text-muted); }
+.pcard-root { --outer:#007889; --inner:#b61c71; }
+.pcard-root [data-tone] { color:var(--outer); text-shadow:0 0 9px var(--tube, transparent); }
+.pcard-root [data-tone="weekly"] { color:var(--inner); text-shadow:0 0 9px var(--rose, transparent); }
+.pcard-root [data-tone="disabled"] { color:var(--text-tertiary); text-shadow:none; }
+.pcard-root [data-tone="exhausted"] { color:var(--status-error); text-shadow:none; }
+[data-theme="dark"] .pcard-root {
+  --tube:#00eaff; --rose:#ff169b; --outer:#86ffff; --inner:#ff9cde;
+  border:1px solid transparent;
+  background:
+    radial-gradient(ellipse at top left, #00eaff15, transparent 48%) padding-box,
+    radial-gradient(ellipse at bottom right, #ff169b18, transparent 52%) padding-box,
+    linear-gradient(130deg,#0a1325,#150c21) padding-box,
+    linear-gradient(125deg,var(--tube),#6656ab 50%,var(--rose)) border-box;
+  box-shadow:-3px 0 14px #00eaff21,3px 0 14px #ff169b24;
+}
+[data-theme="dark"] .pcard-root::after { display:none; }
+[data-theme="dark"] .pcard-name { color:#fff; text-shadow:0 0 9px #00eaff99,0 0 16px #ff169b70; }
+[data-theme="dark"] :is(.pcard-cost-card,.pcard-models-card,.pcard-projects-card,.pcard-usage-panel,.pcard-action-btn,.offline-providers) {
+  background:linear-gradient(115deg,#10243dcc,#21132ecc);
+  border:1px solid #00eaff4a;
+  border-right-color:#ff169b66;
+  box-shadow:inset 0 0 12px #00eaff0c,0 2px 10px #05081c38;
+}
+[data-theme="dark"] .pcard-action-btn { color:var(--outer,#86ffff); }
+[data-theme="dark"] .pcard-action-btn:hover { border-color:#ff169b; color:#ff9cde; }
+.offline-providers { font-size:12px; border:1px solid var(--widget-card-border); border-radius:12px; }
+.offline-providers summary { cursor:pointer; padding:10px 12px; }
+.offline-providers > div,.cookie-form { display:flex; gap:8px; align-items:center; padding:6px 12px; }
+.offline-providers > div > span { margin-left:auto; color:var(--text-muted); }
+.cookie-form input { flex:1; min-width:0; padding:7px; border-radius:6px; }

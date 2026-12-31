@@ -1,7 +1,7 @@
 import { CSSProperties, KeyboardEvent, PropsWithChildren, useRef } from 'react';
 import { useSpecularHighlight } from '@/hooks/useSpecularHighlight';
 
-type Tint = 'claude' | 'codex' | 'antigravity' | 'neutral';
+type Tint = 'claude' | 'codex' | 'antigravity' | 'grok' | 'neutral';
 
 type GlassPanelProps = PropsWithChildren<{
   className?: string;
@@ -16,6 +16,7 @@ const tintClass: Record<Tint, string> = {
   claude: 'glass-claude',
   codex: 'glass-codex',
   antigravity: 'glass-antigravity',
+  grok: 'glass-neutral',
   neutral: '',
 };
 

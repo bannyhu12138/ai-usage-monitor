@@ -4,7 +4,7 @@ import { ProviderId, UsageSnapshot } from '@/types';
 import { useUsageStore } from '@/stores/usageStore';
 import { isTauriRuntime } from '@/utils/runtime';
 
-const PROVIDERS: ProviderId[] = ['claude', 'codex', 'antigravity'];
+const PROVIDERS: ProviderId[] = ['claude', 'codex', 'antigravity', 'grok'];
 
 // Bridges the backend event stream into the frontend store. On startup it tries
 // to fetch fresh snapshots, then keeps the store in sync with `usage-updated`

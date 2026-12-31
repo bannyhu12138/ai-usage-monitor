@@ -72,30 +72,32 @@ const EMPTY_SNAPSHOTS: Record<ProviderId, UsageSnapshot | undefined> = {
   claude: undefined,
   codex: undefined,
   antigravity: undefined,
+  grok: undefined,
 };
 
 const EMPTY_BACKEND_BUDGETS: Record<ProviderId, BudgetConfig | undefined> = {
   claude: undefined,
   codex: undefined,
   antigravity: undefined,
+  grok: undefined,
 };
 
 export const useUsageStore = create<UsageState>((set, get) => ({
   snapshots: EMPTY_SNAPSHOTS,
-  costHistory: { claude: [], codex: [], antigravity: [] },
-  trends: { claude: undefined, codex: undefined, antigravity: undefined },
-  modelBreakdowns: { claude: [], codex: [], antigravity: [] },
-  recentActivity: { claude: [], codex: [], antigravity: [] },
-  statuses: { claude: undefined, codex: undefined, antigravity: undefined },
-  alerts: { claude: [], codex: [], antigravity: [] },
-  authStates: { claude: undefined, codex: undefined, antigravity: undefined },
+  costHistory: { claude: [], codex: [], antigravity: [], grok: [] },
+  trends: { claude: undefined, codex: undefined, antigravity: undefined, grok: undefined },
+  modelBreakdowns: { claude: [], codex: [], antigravity: [], grok: [] },
+  recentActivity: { claude: [], codex: [], antigravity: [], grok: [] },
+  statuses: { claude: undefined, codex: undefined, antigravity: undefined, grok: undefined },
+  alerts: { claude: [], codex: [], antigravity: [], grok: [] },
+  authStates: { claude: undefined, codex: undefined, antigravity: undefined, grok: undefined },
   latestReport: undefined,
-  backendBudgets: { claude: undefined, codex: undefined, antigravity: undefined },
-  budgetsForecast: { claude: undefined, codex: undefined, antigravity: undefined },
-  forecasts: { claude: [], codex: [], antigravity: [] },
+  backendBudgets: { claude: undefined, codex: undefined, antigravity: undefined, grok: undefined },
+  budgetsForecast: { claude: undefined, codex: undefined, antigravity: undefined, grok: undefined },
+  forecasts: { claude: [], codex: [], antigravity: [], grok: [] },
   projectUsage: [],
   sessionUsage: [],
-  providerProjectUsage: { claude: [], codex: [], antigravity: [] },
+  providerProjectUsage: { claude: [], codex: [], antigravity: [], grok: [] },
   loading: false,
   error: undefined,
 
@@ -183,11 +185,13 @@ export const useUsageStore = create<UsageState>((set, get) => ({
         claude: report.alerts.filter((alert) => alert.provider === 'claude'),
         codex: report.alerts.filter((alert) => alert.provider === 'codex'),
         antigravity: report.alerts.filter((alert) => alert.provider === 'antigravity'),
+        grok: report.alerts.filter((alert) => alert.provider === 'grok'),
       },
       modelBreakdowns: {
         claude: report.model_breakdowns.filter((entry) => entry.provider === 'claude'),
         codex: report.model_breakdowns.filter((entry) => entry.provider === 'codex'),
         antigravity: report.model_breakdowns.filter((entry) => entry.provider === 'antigravity'),
+        grok: report.model_breakdowns.filter((entry) => entry.provider === 'grok'),
       },
     });
   },
@@ -248,6 +252,7 @@ export const useUsageStore = create<UsageState>((set, get) => ({
           claude: all.filter((f) => f.provider === 'claude'),
           codex: all.filter((f) => f.provider === 'codex'),
           antigravity: all.filter((f) => f.provider === 'antigravity'),
+          grok: all.filter((f) => f.provider === 'grok'),
         },
       });
     } catch (error) {
@@ -300,7 +305,7 @@ export const useUsageStore = create<UsageState>((set, get) => ({
   },
 
   fetchAllAuthStates: async () => {
-    const providers: ProviderId[] = ['claude', 'codex', 'antigravity'];
+    const providers: ProviderId[] = ['claude', 'codex', 'antigravity', 'grok'];
     await Promise.all(providers.map((provider) => get().fetchAuthState(provider)));
   },
 

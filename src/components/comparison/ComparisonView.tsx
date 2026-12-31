@@ -11,12 +11,13 @@ import '@/components/comparison/comparison.css';
 import { formatUsd } from '@/utils/format';
 import { activateOnKey } from '@/components/glass/GlassPanel';
 
-const allProviders: ProviderId[] = ['claude', 'codex', 'antigravity'];
+const allProviders: ProviderId[] = ['claude', 'codex', 'antigravity', 'grok'];
 
-const providerMeta: Record<ProviderId, { label: string; tint: 'claude' | 'codex' | 'antigravity'; color: string }> = {
+const providerMeta: Record<ProviderId, { label: string; tint: 'claude' | 'codex' | 'antigravity' | 'grok'; color: string }> = {
   claude: { label: 'Claude', tint: 'claude', color: '#d97757' },
   codex: { label: 'Codex', tint: 'codex', color: '#10a37f' },
   antigravity: { label: 'Antigravity', tint: 'antigravity', color: '#4f6bed' },
+  grok: { label: 'Grok', tint: 'grok', color: '#99b8cd' },
 };
 
 const severityColor: Record<UsageAlert['severity'], string> = {

@@ -27,6 +27,7 @@ impl ProviderRegistry {
         providers.insert(codex.id(), codex);
         providers.insert(antigravity.id(), antigravity);
 
+        providers.insert(ProviderId::Grok, Arc::new(super::grok::GrokProvider::new()));
         Self { providers }
     }
 

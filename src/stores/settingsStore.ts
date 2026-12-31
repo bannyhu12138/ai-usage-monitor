@@ -48,9 +48,9 @@ type SettingsState = {
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set, get) => ({
-      enabledProviders: { claude: true, codex: true, antigravity: true },
+      enabledProviders: { claude: true, codex: true, antigravity: true, grok: true },
       refreshCadence: 'every2m',
-      apiKeys: { claude: '', codex: '', antigravity: '' },
+      apiKeys: { claude: '', codex: '', antigravity: '', grok: '' },
       theme: 'dark',
       sidebarCollapsed: false,
       launchAtStartup: true,
@@ -63,16 +63,19 @@ export const useSettingsStore = create<SettingsState>()(
         claude: { warning: 80, high: 90, critical: 97 },
         codex: { warning: 80, high: 90, critical: 97 },
         antigravity: { warning: 80, high: 90, critical: 97 },
+        grok: { warning: 80, high: 90, critical: 97 },
       },
       budgets: {
         claude: { amount_usd: 0, period_days: 30 },
         codex: { amount_usd: 0, period_days: 30 },
         antigravity: { amount_usd: 0, period_days: 30 },
+        grok: { amount_usd: 0, period_days: 30 },
       },
       perProviderCadence: {
         claude: 'every2m',
         codex: 'every2m',
         antigravity: 'every2m',
+        grok: 'every2m',
       },
       trayTitleMode: 'percent',
       setProviderEnabled: (provider, enabled) =>

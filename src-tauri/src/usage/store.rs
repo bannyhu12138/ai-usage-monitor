@@ -166,7 +166,7 @@ impl UsageStore {
             let removed = conn
                 .execute(
                     "DELETE FROM cost_entries
-                      WHERE provider NOT IN ('claude', 'codex', 'antigravity')",
+                      WHERE provider NOT IN ('claude', 'codex', 'antigravity', 'grok')",
                     [],
                 )
                 .map_err(|e| e.to_string())?;
@@ -770,7 +770,7 @@ fn entry_total(e: &CostEntry) -> u64 {
     // (Codex since migration v4); Antigravity counts them inside input.
     match e.provider {
         ProviderId::Claude | ProviderId::Codex => base.saturating_add(e.cache_read_tokens),
-        ProviderId::Antigravity => base,
+        ProviderId::Antigravity | ProviderId::Grok => base,
     }
 }
 
