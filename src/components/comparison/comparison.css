@@ -29,26 +29,91 @@
 }
 
 .cmp-row {
+  container-type: inline-size;
   flex: none;
 }
 
-/* Three equal cells spanning the row, so no hollow space to the right. */
+.cmp-root .pcard-section-panel {
+  flex-shrink: 0;
+  padding: 12px 14px;
+  gap: 9px;
+}
+
+.cmp-hint {
+  justify-content: flex-start;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.cmp-row .overview-card-body {
+  grid-template-rows: auto auto;
+  gap: 12px;
+}
+
 .cmp-row .overview-card-windows {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .cmp-row .overview-card-window {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 3px;
   min-width: 0;
 }
 
-.cmp-row .overview-card-pct {
+.cmp-row .overview-card-cost-label,
+.cmp-row .cmp-period {
+  width: auto;
+  text-align: left;
+  font-size: 10px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+.cmp-period {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cmp-row :is(.overview-card-pct, .cmp-value) {
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: clamp(15px, 2.6vw, 20px);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -.025em;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Value-first cells: the number takes the full width, its label sits below. */
-.cmp-row .overview-card-window {
-  justify-content: space-between;
+.cmp-value {
+  color: var(--text-primary);
+  text-shadow: none;
+}
+
+[data-theme="dark"] .cmp-row .overview-card-window .overview-card-pct {
+  color: #7df9ff;
+  text-shadow: 0 0 8px rgba(0, 229, 255, 0.3);
+}
+
+[data-theme="dark"] .cmp-value {
+  color: #edf3fc;
+}
+
+@container (max-width: 420px) {
+  .cmp-row .overview-card-gauge-wrap { width: 72px; }
+  .cmp-row .overview-card-windows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cmp-row .overview-card-window:first-child {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 8px;
+  }
 }

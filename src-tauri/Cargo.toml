@@ -1,10 +1,10 @@
 [package]
 name = "open-token-monitor"
-version = "0.4.9"
+version = "0.5.0"
 description = "Local-first desktop monitor for Claude, Codex, and Antigravity usage."
 authors = ["Side Quests"]
 license = "MIT"
-repository = "https://github.com/Hitheshkaranth/OpenTokenMonitor"
+repository = "https://github.com/bannyhu12138/ai-usage-monitor"
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
@@ -33,6 +33,8 @@ tokio = { version = "1.49.0", features = ["full"] }
 futures-util = "0.3.32"
 image = { version = "0.25", default-features = false, features = ["png"] }
 dirs = "5"
+semver = "1"
+tempfile = "3"
 async-trait = "0.1.89"
 chrono = { version = "0.4.42", features = ["serde"] }
 reqwest = { version = "0.12.23", default-features = false, features = ["json", "rustls-tls"] }
@@ -49,9 +51,6 @@ tauri-plugin-single-instance = "2"
 
 [target.'cfg(target_os = "windows")'.dependencies]
 winreg = "0.55"
-
-[dev-dependencies]
-tempfile = "3"
 
 [profile.release]
 strip = true          # Strip debug symbols → smaller binary

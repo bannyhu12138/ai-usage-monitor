@@ -10,17 +10,17 @@ const compactNumber = (value?: number | null) => {
 export const windowLabel = (window?: UsageWindow) => {
   switch (window?.window_type) {
     case 'five_hour':
-      return '5h Window';
+      return '5小时';
     case 'seven_day':
-      return '7d Window';
+      return '每周';
     case 'daily':
       return 'Daily';
     case 'monthly':
       return 'Monthly';
     case 'weekly':
-      return 'Weekly';
+      return '每周';
     case 'session':
-      return '5h Window';
+      return '5小时';
     default:
       return 'Window';
   }
@@ -39,30 +39,23 @@ export const quotaGroupLabel = (group?: string | null) => {
 export const groupPrefix = (window?: UsageWindow) =>
   window?.group ? `${quotaGroupLabel(window.group)} ` : '';
 
-export const displayWindows = (snapshot?: UsageSnapshot): [UsageWindow | undefined, UsageWindow | undefined] => {
-  if (!snapshot) return [undefined, undefined];
+export function periodPair(windows: UsageWindow[]) {
+  return [
+    windows.find(w => w.window_type === 'five_hour' || w.window_type === 'session'),
+    windows.find(w => w.window_type === 'weekly' || w.window_type === 'seven_day'),
+  ] as const;
+}
 
-  // Grouped quotas (Antigravity CLI): show each group's tightest usable window,
-  // most constrained first, or the two tightest when there is a single group.
-  if (hasQuotaGroups(snapshot)) {
-    const usable = snapshot.windows
-      .filter((w) => !w.disabled)
-      .sort((a, b) => b.utilization - a.utilization);
-    const [first] = usable;
-    if (!first) return [undefined, undefined];
-    return [first, usable.find((w) => w.group !== first.group) ?? usable[1]];
-  }
+export function ringWindows(snapshot?: UsageSnapshot) {
+  const windows = snapshot?.windows ?? [];
+  const isGemini = (w: UsageWindow) => quotaGroupLabel(w.group) === 'GEMINI';
+  const grouped = windows.some(isGemini);
+  return periodPair(windows.filter(w => !w.disabled && (grouped
+    ? isGemini(w)
+    : snapshot?.provider !== 'antigravity' || !w.group)));
+}
 
-  const [first, second] = snapshot.windows;
-  if (!first || !second || snapshot.provider !== 'antigravity') {
-    return [first, second];
-  }
-
-  const firstReset = first.reset_countdown_secs ?? Number.POSITIVE_INFINITY;
-  const secondReset = second.reset_countdown_secs ?? Number.POSITIVE_INFINITY;
-
-  return secondReset < firstReset ? [second, first] : [first, second];
-};
+export const displayWindows = ringWindows;
 
 export const windowValueLabel = (window?: UsageWindow) => {
   if (!window) return 'No data';
@@ -92,10 +85,3 @@ export const countdownLabel = (window?: UsageWindow) => {
 };
 
 export const remainingPct = (used: number) => Math.max(0, Math.min(100, 100-used));
-
-// Match the two group columns. Each ring shows the lowest remaining limit in that group.
-export function ringWindows(snapshot?: UsageSnapshot) {
-  const pair = displayWindows(snapshot);
-  if (quotaGroupLabel(pair[1]?.group) === 'GEMINI' && quotaGroupLabel(pair[0]?.group) !== 'GEMINI') pair.reverse();
-  return pair;
-}

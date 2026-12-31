@@ -551,6 +551,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            commands::check_github_update,
+            commands::download_and_open_update,
             commands::get_usage_snapshot,
             commands::get_all_snapshots,
             commands::get_cost_history,

@@ -237,6 +237,21 @@ const App = () => {
       );
     }
 
+    if (page === 'comparison') {
+      return (
+        <ComparisonView
+          snapshots={snapshots}
+          costHistory={costHistory}
+          modelBreakdowns={modelBreakdowns}
+          alerts={alerts}
+          statuses={statuses}
+          trendDays={trendDays}
+          activeProviders={activeProviders}
+          onNavigate={(provider) => setPage(provider)}
+        />
+      );
+    }
+
     if (loading && !snapshots.claude && !snapshots.codex && !snapshots.antigravity && !snapshots.grok) {
       return <LoadingState />;
     }
@@ -268,21 +283,6 @@ const App = () => {
           projectUsage={projectUsage}
           sessionUsage={sessionUsage}
           periodDays={trendDays}
-        />
-      );
-    }
-
-    if (page === 'comparison') {
-      return (
-        <ComparisonView
-          snapshots={snapshots}
-          costHistory={costHistory}
-          modelBreakdowns={modelBreakdowns}
-          alerts={alerts}
-          statuses={statuses}
-          trendDays={trendDays}
-          activeProviders={activeProviders}
-          onNavigate={(provider) => setPage(provider)}
         />
       );
     }

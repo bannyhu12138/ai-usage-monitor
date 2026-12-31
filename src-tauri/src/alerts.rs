@@ -40,17 +40,6 @@ impl Default for ThresholdConfig {
     }
 }
 
-/// First-window utilization for tray summaries. Each provider's "primary"
-/// window is its first one (by convention 5-hour for Claude/Antigravity, daily for
-/// Codex; the tightest one for grouped quotas), so we surface that for the at-a-glance tray tooltip.
-pub fn snapshot_percent(snapshot: &UsageSnapshot) -> f64 {
-    snapshot
-        .headline_windows()
-        .first()
-        .map(|w| w.utilization)
-        .unwrap_or(0.0)
-}
-
 /// Build alerts for every window that crosses a threshold band using the
 /// supplied [`ThresholdConfig`] bands.
 ///

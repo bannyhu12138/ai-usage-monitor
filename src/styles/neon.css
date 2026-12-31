@@ -22,7 +22,7 @@ html[data-theme="dark"] {
   color: #7fefff;
   background: #00e5ff1c;
   border-color: #00e5ff99;
-  box-shadow: inset 0 0 10px #00e5ff20, 0 0 10px #00e5ff33;
+  box-shadow: inset 0 1px 0 #ffffff12;
 }
 .app-layout .nav-pill-row { flex-wrap: wrap; gap: 6px; background: none; border: none; box-shadow: none; padding: 0; }
 .nav-pill-row .period-selector { margin: auto; align-self: center; }
@@ -34,14 +34,7 @@ html[data-theme="dark"] {
   min-height: 128px; gap: 20px; padding: 8px 18px;
   border-radius: 14px; --outer: #007889; --inner: #b61c71;
 }
-[data-theme="dark"] .overview-card-v2 {
-  --outer: #64f3ff; --inner: #ff65bc;
-  border: 1px solid #9cbfe826;
-  background: radial-gradient(ellipse at 10% 110%,#00e5ff0e,transparent 55%),linear-gradient(115deg,#101a2ae8,#0a101dee);
-  box-shadow: inset 0 1px #ffffff09,0 6px 12px #0002;
-}
 [data-theme="dark"] .overview-card-v2::after { display: none; }
-[data-theme="dark"] .overview-card-v2:hover { border-color: #64f3ff77; }
 .overview-card-gauge-wrap { width: 106px; line-height: 0; color: var(--text-muted); }
 .dial-logo { position: absolute; inset: 0; display: grid; place-items: center; }
 .quota-outer,.quota-inner { filter: drop-shadow(0 0 3px currentColor); }
@@ -53,7 +46,6 @@ html[data-theme="dark"] {
 .overview-card-window { flex: 1; min-width: 0; padding: 0; background: none; border: none; box-shadow: none; }
 .overview-card-window-head { justify-content: flex-start; gap: 7px; flex-wrap: wrap-reverse; }
 .overview-card-pct { font-size: 21px; font-weight: 600; letter-spacing: -.05em; order: -1; }
-[data-theme="dark"] .overview-card-pct { text-shadow: 0 0 12px color-mix(in srgb,currentColor 42%,transparent); }
 .overview-card-window .overview-card-reset { background: none; box-shadow: none; border: none; padding: 0; font-size: 10px; }
 .overview-card-model-chip,.overview-card-cost-label,.widget-provider-window-label { font-size: 10px; }
 .overview-card-status-badge { font-size: 8px; border: none; background: transparent; padding: 0; }
@@ -62,7 +54,7 @@ html[data-theme="dark"] {
 .overview-card-spark path.recharts-area-curve { filter: drop-shadow(0 0 3px currentColor); }
 .overview-card-cost { font-size: 17px; letter-spacing: -.04em; }
 .overview-card-cost-row { column-gap: 6px; }
-.overview-card-cost-label:last-child { width: 100%; text-align: right; }
+.overview-card-v2:not(.cmp-row) .overview-card-cost-label:last-child { width: 100%; text-align: right; }
 .overview-card-windows .widget-provider-empty { border: 0; background: none; font-size: 10px; text-align: left; }
 @media(max-width:760px) {
   .overview-card-v2 { gap: 12px; padding-inline: 12px; }
@@ -77,23 +69,8 @@ html[data-theme="dark"] {
     linear-gradient(#00eaff0c 1px,transparent 1px) 0 0/24px 24px,
     linear-gradient(90deg,#00eaff0c 1px,transparent 1px) 0 0/24px 24px,#030411;
 }
-.quota-core { display: none; }
-[data-theme="dark"] .overview-card-v2 {
-  --outer: #86ffff; --inner: #ff9cde;
-  --tube: #00eaff; --rose: #ff008c;
-  --trace: #00eaff;
-  background:
-    radial-gradient(ellipse 145px 130px at 12% 48%,#00dfff24,transparent 73%) padding-box,
-    radial-gradient(ellipse 180px 115px at 58% 50%,#ff008c17,transparent 76%) padding-box,
-    linear-gradient(115deg,#061426,#090a1e 54%,#100921) padding-box,
-    linear-gradient(115deg,#24faff,#00dfff42 32%,#a567ff55 66%,#ff36b3) border-box;
-  border: 1px solid transparent;
-  box-shadow: inset 5px 0 15px #00eaff17,inset -5px 0 15px #ff008c19,
-    -3px 0 9px #00eaff33,3px 0 9px #ff008c30;
-}
 [data-theme="dark"] .glass-claude { --trace: #ff38a8; }
 [data-theme="dark"] .glass-antigravity { --trace: #af76ff; }
-[data-theme="dark"] .overview-card-v2:hover { border-color: #91ffff99; }
 [data-theme="dark"] .overview-card-gauge-wrap {
   color: #89faff; background: radial-gradient(circle,#ff16a633,transparent 63%);
 }
@@ -102,34 +79,18 @@ html[data-theme="dark"] {
 [data-theme="dark"] .track-inner { color: #ff35b6; }
 [data-theme="dark"] .quota-outer { color: var(--tube); }
 [data-theme="dark"] .quota-inner { color: #ff169b; }
-[data-theme="dark"] :is(.quota-outer,.quota-inner) {
-  filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 5px currentColor);
-}
-[data-theme="dark"] .quota-core { display: inline; stroke: #fff; stroke-width: 1.6; opacity: .88; }
-[data-theme="dark"] .dial-logo { filter: drop-shadow(0 0 6px #c86bffb3); }
-[data-theme="dark"] .overview-card-window { --light: var(--tube); }
-[data-theme="dark"] .overview-card-window:nth-child(2) { --light: var(--rose); }
-[data-theme="dark"] .overview-card-pct {
-  text-shadow: 0 0 3px var(--light),0 0 9px var(--light),0 0 21px var(--light);
-}
 [data-theme="dark"] .overview-card-spark {
-  filter: drop-shadow(0 0 4px var(--trace));
+  filter: none;
   background: repeating-linear-gradient(0deg,#93baff18 0 1px,transparent 1px 13px);
 }
 [data-theme="dark"] .overview-card-spark:not(:has(svg)) { filter: none; }
 [data-theme="dark"] .overview-card-spark path.recharts-area-curve {
   stroke-width: 2; filter: drop-shadow(0 0 2px var(--trace));
 }
-[data-theme="dark"] .overview-card-cost { text-shadow: 0 0 9px var(--trace); }
-[data-theme="dark"] .nav-title,[data-theme="dark"] .overview-card-title {
-  text-shadow: 0 0 8px #00dfff99,0 0 18px #00dfff4d;
-}
-[data-theme="dark"] .nav-pill-active {
-  border-color: #68ffff;
-  box-shadow: inset 0 0 12px #00eaff66,0 0 12px #00eaff88;
-}
-[data-theme="dark"] .overview-card-status-badge { text-shadow: 0 0 7px currentColor; }
 
+[data-theme="dark"] .nav-title,[data-theme="dark"] .overview-card-title {
+  text-shadow: 0 0 10px rgba(0,229,255,.35);
+}
 /* Keep the same baselines with two, one or no usage windows. */
 .overview-card-body {
   display: grid; grid-template-rows: 24px 50px 17px; gap: 6px;
@@ -200,18 +161,6 @@ button.overview-card-title {
 
 .grouped-body { grid-template-rows: 23px 69px; gap: 4px; }
 .grouped-body .overview-card-meta-row { display:none; }
-.quota-matrix { grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-.quota-matrix b { font-size:10px; letter-spacing:.05em; color:var(--text-secondary); }
-.quota-line { display:flex; align-items:center; gap:5px; font-size:9px; height:24px; color:var(--text-secondary); white-space:nowrap; }
-.quota-line > span:first-child { width:28px; }
-.quota-line strong { font-size:15px; color:var(--outer); text-shadow:0 0 10px var(--tube); font-variant-numeric:tabular-nums; }
-.quota-matrix > div:nth-child(2) strong { color:var(--inner); text-shadow:0 0 10px var(--rose); }
-.quota-clock { font-size:9px; color:var(--text-muted); }
-.quota-clock::before { content:'↻ '; }
-.quota-matrix.mini { grid-template-columns:1fr; gap:3px; --outer:#22b9d2; --inner:#fd67b4; }
-.mini .quota-line { height:13px; justify-content:space-between; font-size:8px; }
-.mini b,.mini .quota-line strong { font-size:9px; }
-@media(max-width:760px){.quota-line { gap:3px; }.quota-line strong {font-size:13px}.quota-clock {font-size:8px}}
 
 /* Vice Neon — shared dial and provider details */
 .neon-dial { position:relative; line-height:0; }
@@ -222,19 +171,9 @@ button.overview-card-title {
 .pcard-root [data-tone="weekly"] { color:var(--inner); text-shadow:0 0 9px var(--rose, transparent); }
 .pcard-root [data-tone="disabled"] { color:var(--text-tertiary); text-shadow:none; }
 .pcard-root [data-tone="exhausted"] { color:var(--status-error); text-shadow:none; }
-[data-theme="dark"] .pcard-root {
-  --tube:#00eaff; --rose:#ff169b; --outer:#86ffff; --inner:#ff9cde;
-  border:1px solid transparent;
-  background:
-    radial-gradient(ellipse at top left, #00eaff15, transparent 48%) padding-box,
-    radial-gradient(ellipse at bottom right, #ff169b18, transparent 52%) padding-box,
-    linear-gradient(130deg,#0a1325,#150c21) padding-box,
-    linear-gradient(125deg,var(--tube),#6656ab 50%,var(--rose)) border-box;
-  box-shadow:-3px 0 14px #00eaff21,3px 0 14px #ff169b24;
-}
 [data-theme="dark"] .pcard-root::after { display:none; }
-[data-theme="dark"] .pcard-name { color:#fff; text-shadow:0 0 9px #00eaff99,0 0 16px #ff169b70; }
-[data-theme="dark"] :is(.pcard-cost-card,.pcard-models-card,.pcard-projects-card,.pcard-usage-panel,.pcard-action-btn,.offline-providers) {
+
+[data-theme="dark"] :is(.pcard-action-btn,.offline-providers) {
   background:linear-gradient(115deg,#10243dcc,#21132ecc);
   border:1px solid #00eaff4a;
   border-right-color:#ff169b66;
@@ -247,3 +186,138 @@ button.overview-card-title {
 .offline-providers > div,.cookie-form { display:flex; gap:8px; align-items:center; padding:6px 12px; }
 .offline-providers > div > span { margin-left:auto; color:var(--text-muted); }
 .cookie-form input { flex:1; min-width:0; padding:7px; border-radius:6px; }
+
+/* Shared glass surfaces. Keep quota colors scoped to the dial cards. */
+html[data-theme="dark"] {
+  --neon-glass: rgba(9, 14, 28, 0.86);
+  --neon-edge: rgba(110, 238, 255, 0.22) rgba(255, 92, 184, 0.16)
+    rgba(255, 92, 184, 0.16) rgba(110, 238, 255, 0.22);
+  --neon-lift: #6eeeff66 #ff5cb84d #ff5cb84d #6eeeff66;
+  --neon-sheen: inset 0 1px 0 #ffffff0d, inset 0 12px 24px #ffffff03;
+  --neon-silver: #edf3fc;
+}
+[data-theme="dark"] :is(.overview-card-v2, .pcard-root) {
+  --outer: #7df9ff;
+  --inner: #ff7bc8;
+  --tube: rgba(0,229,255,.35);
+  --rose: rgba(255,77,178,.35);
+  --trace: #00eaff;
+}
+[data-theme="dark"] :is(
+  .overview-card-v2, .pcard-root, .pcard-section-panel, .pcard-proj-card,
+  .pcard-cost-card, .pcard-models-card, .pcard-projects-card, .pcard-usage-panel,
+  .proj-header, .proj-card, .proj-session, .proj-empty,
+  .stg-metric-card, .stg-section, .stg-provider-card, .stg-pp-card,
+  .abt-hero, .abt-signal, .abt-project-card, .abt-version-cell, .update-dialog
+) {
+  background: var(--neon-glass);
+  border: 1px solid;
+  border-color: var(--neon-edge);
+  box-shadow: var(--neon-sheen), 0 6px 16px #0002;
+  transition: border-color .18s ease, transform .18s ease;
+}
+[data-theme="dark"] :is(
+  .overview-card-v2, .pcard-root, .pcard-section-panel, .pcard-proj-card, .pcard-usage-panel,
+  .proj-header, .proj-card, .proj-session, .stg-metric-card, .stg-section,
+  .stg-provider-card, .stg-pp-card, .abt-signal, .abt-project-card
+):hover {
+  border-color: var(--neon-lift);
+}
+[data-theme="dark"] :is(.proj-card, .stg-provider-card)::after { display: none; }
+[data-theme="dark"] :is(
+  .proj-header-badge, .proj-chip, .proj-view-toggle, .pcard-cost-chip,
+  .stg-toggle-row, .stg-toggle-btn, .stg-badge, .stg-theme-card, .stg-cadence-card,
+  .update-dialog button
+) {
+  background: var(--neon-glass);
+  border: 1px solid;
+  border-color: var(--neon-edge);
+  box-shadow: var(--neon-sheen);
+  text-shadow: none;
+}
+[data-theme="dark"] :is(.proj-chip, .proj-header-badge, .stg-toggle-btn, .stg-theme-card,
+  .stg-cadence-card, .update-dialog button:enabled):hover {
+  border-color: var(--neon-lift);
+  color: var(--neon-silver);
+}
+[data-theme="dark"] :is(.stg-toggle-active, .stg-theme-card-active, .stg-cadence-card-active,
+  .proj-view-toggle .glass-pill[aria-pressed="true"], .update-dialog button:first-of-type) {
+  --control-border-strong: #67f7ff80;
+  color: #7df9ff;
+  background: #00b8ff14;
+  border-color: var(--control-border-strong);
+  box-shadow: inset 0 1px #ffffff0d;
+}
+[data-theme="dark"] :is(.pcard-name, .pcard-section-title, .proj-header-title,
+  .proj-card-title, .proj-session-title, .stg-section-title, .abt-app-name, .update-dialog h3) {
+  color: var(--neon-silver);
+  text-shadow: none;
+}
+[data-theme="dark"] :is(.overview-card-cost, .pcard-model-cost, .pcard-proj-cost,
+  .pcard-cost-chip, .proj-card-cost, .stg-metric-value, .abt-version-value, .abt-signal-value) {
+  color: var(--neon-silver);
+  text-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="dark"] :is(.pcard-cost-chip, .pcard-model-cost, .pcard-proj-cost) { font-size: 10px; }
+[data-theme="dark"] .proj-header { padding: 10px 12px; border-radius: 14px; flex-wrap: wrap; }
+[data-theme="dark"] .proj-header-left { flex: 1 1 140px; }
+[data-theme="dark"] .proj-header-title { font-size: 14px; letter-spacing: -.01em; }
+[data-theme="dark"] :is(.proj-header-subtitle, .proj-card-cost-sub, .stg-metric-label, .abt-version-label) {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+[data-theme="dark"] :is(.proj-header-badge, .proj-chip, .proj-view-toggle .glass-pill) {
+  font-size: 9px;
+  min-height: 20px;
+}
+[data-theme="dark"] .stg-toggle-btn:not(.stg-toggle-active) { color: var(--text-secondary); }
+[data-theme="dark"] .update-dialog { backdrop-filter: blur(18px); }
+[data-theme="dark"] .update-dialog button:focus-visible { outline: 2px solid #7df9ff; outline-offset: 2px; }
+
+.neon-dial .dial-logo {
+  inset: 29%;
+  border-radius: 50%;
+  background: rgba(10,16,30,.92);
+  border: 1px solid #9deaff33;
+}
+.neon-dial .dial-logo img { box-shadow: none !important; }
+[data-theme="dark"] .neon-dial .quota-outer { color: #00e5ff99; }
+[data-theme="dark"] .neon-dial .quota-inner { color: #ff4db299; }
+:is(.overview-card-window,.pcard-window-compact) { --accent: var(--outer); --glow: var(--tube); }
+:is([data-period="weekly"],.overview-card-window:has([data-tone="weekly"]),.pcard-window-compact:has([data-tone="weekly"])) {
+  --accent: var(--inner); --glow: var(--rose);
+}
+:is(.overview-card-window,.pcard-window-compact) :is(.widget-provider-window-label,.pcard-window-label) { color: var(--accent); }
+[data-theme="dark"] :is(.overview-card-window,.pcard-window-compact) :is(.overview-card-pct,.pcard-window-pct) {
+  color: var(--accent); text-shadow: 0 0 10px var(--glow);
+}
+.grouped-body .overview-card-windows { row-gap: 3px; }
+.quota-summary {
+  grid-column: 1/-1; display: flex; align-items: center; gap: 6px;
+  color: var(--text-secondary); font-size: 10px; font-variant-numeric: tabular-nums;
+}
+.quota-summary b { margin-right: auto; }
+.antigravity-quota-group[data-muted="true"] .overview-card-window {
+  --accent: var(--text-secondary); --glow: transparent; font-size: 10px;
+}
+.antigravity-quota-group[data-muted="true"] .overview-card-pct { font-size: 13px; }
+
+.update-trigger { position: relative; }
+.update-dialog[data-available="true"] ~ * .update-trigger::after {
+  content: ''; position: absolute; top: 1px; right: 1px; width: 6px; height: 6px;
+  border-radius: 50%; background: #ff7bc8; box-shadow: 0 0 7px #ff4db280;
+}
+.update-dialog {
+  margin: auto; width: min(360px,90vw); padding: 20px; border-radius: 16px;
+  background: #090e1c; color: #eefaff; border: 1px solid #6eeeff40;
+  font-size: 13px; line-height: 1.6; overflow-wrap: anywhere;
+}
+.update-dialog::backdrop { background: #02051499; }
+.update-dialog p { margin: 10px 0; }
+.update-notes { white-space: pre-wrap; max-height: 30vh; overflow: auto; color: #b7c5d7; }
+.update-dialog button {
+  padding: 6px 12px; margin-right: 8px; border: 1px solid #6eeeff44;
+  border-radius: 8px; background: #122539; color: #7df9ff; cursor: pointer;
+}
+.update-dialog button:disabled { opacity: .5; }

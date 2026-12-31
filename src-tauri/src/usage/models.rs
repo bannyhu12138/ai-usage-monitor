@@ -269,26 +269,38 @@ pub struct UsageSnapshot {
 }
 
 impl UsageSnapshot {
-    /// The one or two windows for compact displays. Grouped quotas give each
-    /// group's tightest enabled window, most constrained first (or the two
-    /// tightest when there is a single group); everything else keeps provider order. Mirrors `displayWindows` in the frontend.
-    pub fn headline_windows(&self) -> Vec<&UsageWindow> {
-        if !self.windows.iter().any(|w| w.group.is_some()) {
-            return self.windows.iter().take(2).collect();
-        }
-        let mut sorted: Vec<&UsageWindow> = self.windows.iter().filter(|w| !w.disabled).collect();
-        sorted.sort_by(|a, b| b.utilization.total_cmp(&a.utilization));
-        let mut out: Vec<&UsageWindow> = Vec::new();
-        if sorted.iter().all(|w| w.group == sorted[0].group) {
-            sorted.truncate(2);
-            return sorted;
-        }
-        for window in sorted {
-            if out.len() < 2 && !out.iter().any(|w| w.group == window.group) {
-                out.push(window);
+    /// Fixed positions even when only a weekly limit is available.
+    pub fn ring_windows(&self) -> [Option<&UsageWindow>; 2] {
+        let gemini = |w: &UsageWindow| {
+            let mut words = w.group.as_deref().unwrap_or_default().split_whitespace();
+            words
+                .next()
+                .is_some_and(|name| name.eq_ignore_ascii_case("gemini"))
+                && words.next().is_none_or(|suffix| {
+                    suffix.eq_ignore_ascii_case("model") || suffix.eq_ignore_ascii_case("models")
+                })
+                && words.next().is_none()
+        };
+        let grouped = self.windows.iter().any(gemini);
+        let mut pair = [None, None];
+        for window in self.windows.iter().filter(|w| !w.disabled) {
+            if grouped && !gemini(window)
+                || !grouped && self.provider == ProviderId::Antigravity && window.group.is_some()
+            {
+                continue;
             }
+            let index = match window.window_type {
+                WindowType::FiveHour | WindowType::Session => 0,
+                WindowType::Weekly | WindowType::SevenDay => 1,
+                _ => continue,
+            };
+            pair[index].get_or_insert(window);
         }
-        out
+        pair
+    }
+
+    pub fn headline_windows(&self) -> Vec<&UsageWindow> {
+        self.ring_windows().into_iter().flatten().collect()
     }
 }
 

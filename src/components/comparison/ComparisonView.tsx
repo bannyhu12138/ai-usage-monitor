@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
 import ProviderLogo from '@/components/providers/ProviderLogo';
-import WidgetGauge, { arcColor } from '@/components/meters/WidgetGauge';
+import NeonDial from '@/components/meters/NeonDial';
 import LimitEta, { forecastFor } from '@/components/meters/LimitEta';
 import { ModelBreakdownEntry, ProviderId, ProviderStatus, UsageAlert, UsageSnapshot } from '@/types';
 import { useUsageStore } from '@/stores/usageStore';
 import { useBurnRate, BurnReadout } from '@/hooks/useBurnRate';
-import { getProviderAccessState, providerAccessColor } from '@/utils/providerAccess';
-import { displayWindows } from '@/utils/usageWindows';
+import { getProviderAccessState, isProviderConnected, providerAccessColor } from '@/utils/providerAccess';
+import { remainingPct, ringWindows } from '@/utils/usageWindows';
 import '@/components/comparison/comparison.css';
 import { formatUsd } from '@/utils/format';
 import { activateOnKey } from '@/components/glass/GlassPanel';
@@ -79,10 +79,8 @@ const ComparisonRow = ({ provider, snapshot, cost, tokens, alerts, status, trend
   const access = getProviderAccessState(status, snapshot, authState);
   const burn = burnLabel(useBurnRate(snapshot));
 
-  const fiveHour = snapshot?.windows.find((w) => w.window_type === 'five_hour');
-  const [primary] = displayWindows(snapshot);
-  const headline = fiveHour ?? primary;
-  const pct = Math.max(0, Math.min(100, headline?.utilization ?? 0));
+  const [session, weekly] = ringWindows(snapshot);
+  const remaining = session && remainingPct(session.utilization);
 
   return (
     <div
@@ -95,7 +93,11 @@ const ComparisonRow = ({ provider, snapshot, cost, tokens, alerts, status, trend
       title={access.detail}
     >
       <div className="overview-card-gauge-wrap">
-        <WidgetGauge provider={provider} primaryPct={headline ? 100-pct : 0} />
+        <NeonDial
+          provider={provider}
+          primaryPct={remaining ?? 0}
+          secondaryPct={weekly && remainingPct(weekly.utilization)}
+        />
       </div>
 
       <div className="overview-card-body">
@@ -129,25 +131,23 @@ const ComparisonRow = ({ provider, snapshot, cost, tokens, alerts, status, trend
 
         <div className="overview-card-windows">
           <div className="overview-card-window">
-            <div className="overview-card-window-head">
-              <span className="widget-provider-window-label">{fiveHour ? '5H' : 'NOW'}</span>
-              <span className="overview-card-pct" style={{ color: arcColor(pct) }}>
-                {headline ? `剩余 ${(100-pct).toFixed(0)}%` : '—'}
-              </span>
+            <span className="overview-card-pct">{remaining == null ? '—' : `剩余 ${remaining.toFixed(0)}%`}</span>
+            <div className="cmp-period">
+              <span>5小时</span>
+              {session && <LimitEta
+                replacesReset
+                resetsAt={session.resets_at}
+                forecast={forecastFor(forecasts, session)}
+                className="overview-card-reset"
+              />}
             </div>
-            <LimitEta
-              replacesReset
-              resetsAt={headline?.resets_at}
-              forecast={forecastFor(forecasts, headline)}
-              className="overview-card-reset"
-            />
           </div>
           <div className="overview-card-window">
-            <span className="overview-card-pct">{formatUsd(cost)}</span>
+            <span className="cmp-value">{formatUsd(cost)}</span>
             <span className="overview-card-cost-label">{trendDays}d spend</span>
           </div>
           <div className="overview-card-window">
-            <span className="overview-card-pct">{formatTokens(tokens)}</span>
+            <span className="cmp-value">{formatTokens(tokens)}</span>
             <span className="overview-card-cost-label">{trendDays}d tokens</span>
           </div>
         </div>
@@ -195,14 +195,30 @@ const ComparisonView = ({
     run().catch((err) => console.warn('comparison data fetch failed', err));
   }, [fetchSnapshot, fetchCostHistory, fetchStatus, fetchUsageReport, trendDays, providers]);
 
-  const rows = providers.map((provider) => ({
+  const authStates = useUsageStore((s) => s.authStates);
+  const metrics = providers.map((provider) => ({
+    connected: isProviderConnected(statuses[provider], snapshots[provider], authStates[provider]),
     provider,
     cost: sumCost(costHistory[provider] ?? [], trendDays),
     tokens: tokenTotal(modelBreakdowns[provider] ?? []),
   }));
-  const totalCost = rows.reduce((sum, r) => sum + r.cost, 0);
-  const totalTokens = rows.reduce((sum, r) => sum + r.tokens, 0);
-  const totalAlerts = providers.reduce((sum, p) => sum + (alerts[p] ?? []).length, 0);
+  const rows = metrics.filter((r) => r.connected);
+  if (rows.length < 2) {
+    return (
+      <div className="cmp-root">
+        <div className="proj-header cmp-hint" role="status">
+          <span className="proj-header-title">Compare</span>
+          <span>至少连接两个 AI 服务后即可对比用量和支出。</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Keep historical spend in both the chart and its denominator after sign-out.
+  const spendRows = metrics.filter((r) => r.connected || r.cost > 0);
+  const totalCost = spendRows.reduce((sum, r) => sum + r.cost, 0);
+  const totalTokens = spendRows.reduce((sum, r) => sum + r.tokens, 0);
+  const totalAlerts = rows.reduce((sum, { provider: p }) => sum + (alerts[p] ?? []).length, 0);
   const share = (cost: number) => (totalCost > 0 ? cost / totalCost : 0);
 
   return (
@@ -212,7 +228,7 @@ const ComparisonView = ({
           <span className="proj-header-title">Compare</span>
           <span className="proj-header-subtitle">Usage, spend and burn side by side · last {trendDays}d</span>
         </div>
-        <span className="proj-header-badge">{totalAlerts > 0 ? `${totalAlerts} ${totalAlerts === 1 ? 'alert' : 'alerts'}` : `${providers.length} sources`}</span>
+        <span className="proj-header-badge">{totalAlerts > 0 ? `${totalAlerts} ${totalAlerts === 1 ? 'alert' : 'alerts'}` : `${rows.length} sources`}</span>
       </div>
 
       {/* Spend share across providers (same chrome as provider-page panels). */}
@@ -225,7 +241,7 @@ const ComparisonView = ({
           </div>
         </div>
         <div className="pcard-mix-bar" role="img" aria-label="Share of spend by provider">
-          {rows
+          {spendRows
             .filter((r) => r.cost > 0)
             .map((r) => (
               <span
@@ -237,7 +253,7 @@ const ComparisonView = ({
             ))}
         </div>
         <div className="cmp-legend">
-          {rows.map((r) => (
+          {spendRows.map((r) => (
             <span key={r.provider} className="cmp-legend-item">
               <span className="pcard-mix-dot" style={{ background: providerMeta[r.provider].color }} />
               <span className="pcard-model-name">{providerMeta[r.provider].label}</span>

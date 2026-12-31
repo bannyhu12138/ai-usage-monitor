@@ -1,91 +1,83 @@
 import { invoke } from '@tauri-apps/api/core';
-import { useEffect, useState } from 'react';
-import { check, type Update, type DownloadEvent } from '@tauri-apps/plugin-updater';
-import { relaunch } from '@tauri-apps/plugin-process';
+import { ArrowDownToLine } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { APP_VERSION } from '@/constants/appMeta';
 import { isTauriRuntime } from '@/utils/runtime';
 
+type Release = {
+  has_update: boolean;
+  latest_version: string;
+  dmg_url: string | null;
+  dmg_name: string | null;
+  notes: string;
+};
+
+export function UpdateButton({ compact = false }) {
+  return <button type="button" className={compact ? 'nav-action-btn update-trigger' : 'stg-toggle-btn'}
+    title="检查更新" aria-label="检查更新" onClick={() => window.dispatchEvent(new Event('check-update'))}>
+    {compact ? <ArrowDownToLine size={13} /> : '检查更新'}
+  </button>;
+}
+
 export function UpdateChecker() {
-  const [update, setUpdate] = useState<Update | null>(null);
-  const [progress, setProgress] = useState<{ downloaded: number; total: number } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [installing, setInstalling] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [release, setRelease] = useState<Release>();
+  const [status, setStatus] = useState('检查中');
+  const [busy, setBusy] = useState(false);
+  const checking = useRef(false);
+  const started = useRef(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      if (!isTauriRuntime()) return;
-      try {
-        // Builds without a real signing keypair can never install an update, so
-        // asking the release endpoint just produces a 404 and a console error on
-        // every launch. Skip the round trip entirely.
-        const configured = await invoke<boolean>('is_updater_configured');
-        if (cancelled || !configured) return;
-
-        const result = await check();
-        if (!cancelled && result?.available) {
-          setUpdate(result);
-        }
-      } catch (e: unknown) {
-        if (!cancelled) {
-          setError(e instanceof Error ? e.message : String(e));
-        }
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (error) {
-      // Non-blocking; just log to console for now.
-      console.error('updater check failed:', error);
-    }
-  }, [error]);
-
-  if (!update) return null;
-
-  const startInstall = async () => {
-    setInstalling(true);
-    setProgress(null);
-    setError(null);
+  async function check() {
+    if (checking.current) return;
+    checking.current = true;
+    setStatus('检查中');
     try {
-      // The total size only arrives on `Started`; `Progress` carries chunk sizes.
-      let downloaded = 0;
-      let total = 0;
-      await update.downloadAndInstall((event: DownloadEvent) => {
-        if (event.event === 'Started') {
-          total = event.data.contentLength ?? 0;
-        } else if (event.event === 'Progress') {
-          downloaded += event.data.chunkLength;
-          setProgress({ downloaded, total });
-        }
-      });
-      await relaunch();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-      setInstalling(false);
+      const result = await invoke<Release>('check_github_update', { currentVersion: APP_VERSION });
+      setRelease(result);
+      setStatus(result.has_update ? '发现新版本' : `已是最新版 v${APP_VERSION}`);
+    } catch (error) {
+      setStatus(`检查失败 · ${error}`);
+    } finally {
+      checking.current = false;
     }
-  };
+  }
 
-  return (
-    <div className="update-banner" role="status" aria-live="polite">
-      <span>Update {update.version} is available.</span>
-      {!installing ? (
-        <>
-          {error && <span>Update failed — try again.</span>}
-          <button type="button" onClick={startInstall}>Install now</button>
-        </>
-      ) : (
-        <span>
-          {progress && progress.total > 0
-            ? `Downloading… ${Math.min(100, Math.round((progress.downloaded / progress.total) * 100))}%`
-            : progress
-              ? 'Downloading…'
-              : 'Preparing…'}
-        </span>
-      )}
-    </div>
-  );
+  useEffect(() => {
+    if (!started.current && isTauriRuntime()) {
+      started.current = true;
+      void check();
+    }
+    function show() {
+      dialog.current?.showModal();
+      if (!release?.has_update) void check();
+    }
+    window.addEventListener('check-update', show);
+    return () => window.removeEventListener('check-update', show);
+  }, [release]);
+
+  async function download() {
+    if (!release?.dmg_url || !release.dmg_name) return;
+    setBusy(true);
+    setStatus('正在下载');
+    try {
+      await invoke('download_and_open_update', { dmgUrl: release.dmg_url, dmgName: release.dmg_name });
+      setStatus('已下载并打开 DMG，拖入 Applications 即可');
+    } catch (error) {
+      setStatus(`升级失败 · ${error}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <dialog ref={dialog} className="update-dialog" data-available={release?.has_update} aria-label="检查更新">
+    <h3>软件更新 v{release?.has_update ? release.latest_version : APP_VERSION}</h3>
+    <p role="status">{status}</p>
+    {release?.has_update && <>
+      <p className="update-notes">{release.notes}</p>
+      {release.dmg_url && release.dmg_name
+        ? <button disabled={busy} onClick={download}>下载并打开升级包</button>
+        : <p>此版本暂无适用的 DMG</p>}
+    </>}
+    <button onClick={() => dialog.current?.close()}>关闭</button>
+  </dialog>;
 }

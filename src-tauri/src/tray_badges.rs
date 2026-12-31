@@ -3,10 +3,7 @@
 //! keeps the footprint small — separate items get pushed behind the MacBook
 //! notch on a crowded menu bar.
 //!
-//! Mirrors the in-app `WidgetGauge`: the outer ring is the provider's primary
-//! window, the inner ring its secondary one, and both use the same
-//! green / amber / red scale (`arcColor` in WidgetGauge.tsx). Rendered on the
-//! CPU into a small RGBA buffer, so no font or vector dependency is needed.
+//! Outer cyan shows session remaining, inner pink shows weekly remaining.
 
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
@@ -95,16 +92,8 @@ fn fit_square(img: &RgbaImage, side: u32) -> RgbaImage {
     out
 }
 
-/// Same thresholds as `arcColor` in WidgetGauge.tsx.
-pub fn arc_color(pct: f64) -> [u8; 3] {
-    if pct > 80.0 {
-        [0xef, 0x44, 0x44]
-    } else if pct >= 50.0 {
-        [0xf5, 0x9e, 0x0b]
-    } else {
-        [0x22, 0xc5, 0x5e]
-    }
-}
+const SESSION: [u8; 3] = [0x7d, 0xf9, 0xff];
+const WEEKLY: [u8; 3] = [0xff, 0x7b, 0xc8];
 
 /// Source-over blend of `color` at `alpha` (0..1) onto `px`.
 fn blend(px: &mut Rgba<u8>, color: [u8; 3], alpha: f32) {
@@ -128,10 +117,16 @@ fn band_coverage(r: f32, (inner, outer): (f32, f32)) -> f32 {
 }
 
 /// Draw one ring: a tinted track, then the progress arc clockwise from 12 o'clock.
-fn draw_ring(img: &mut RgbaImage, band: (f32, f32), track_alpha: f32, pct: Option<f64>) {
+fn draw_ring(
+    img: &mut RgbaImage,
+    band: (f32, f32),
+    track_alpha: f32,
+    tint: [u8; 3],
+    pct: Option<f64>,
+) {
     let c = BADGE_SIZE as f32 / 2.0;
     let (color, fraction) = match pct {
-        Some(p) => (arc_color(p), ((100.0 - p.clamp(0.0, 100.0)) / 100.0) as f32),
+        Some(p) => (tint, ((100.0 - p.clamp(0.0, 100.0)) / 100.0) as f32),
         None => ([0x94, 0xa3, 0xb8], 0.0),
     };
     let sweep = fraction * std::f32::consts::TAU;
@@ -195,9 +190,16 @@ fn render_badge_with(
         &mut img,
         layout.outer_ring,
         layout.track_alpha,
+        SESSION,
         Some(primary),
     );
-    draw_ring(&mut img, layout.inner_ring, layout.track_alpha, secondary);
+    draw_ring(
+        &mut img,
+        layout.inner_ring,
+        layout.track_alpha,
+        WEEKLY,
+        secondary,
+    );
     draw_logo(&mut img, provider, layout.logo_radius);
     img
 }
@@ -261,9 +263,9 @@ mod tests {
 
     #[test]
     fn colors_match_the_in_app_gauge() {
-        assert_eq!(arc_color(20.0), [0x22, 0xc5, 0x5e]);
-        assert_eq!(arc_color(50.0), [0xf5, 0x9e, 0x0b]);
-        assert_eq!(arc_color(92.0), [0xef, 0x44, 0x44]);
+        let img = render_badge(ProviderId::Claude, 0.0, Some(0.0));
+        assert_eq!(&outer_ring_px(&img, 45.0).0[..3], &SESSION);
+        assert!(img.pixels().any(|px| px.0[..3] == WEEKLY));
     }
 
     #[test]

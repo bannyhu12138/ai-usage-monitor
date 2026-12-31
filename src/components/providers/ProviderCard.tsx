@@ -23,7 +23,7 @@ import {
   UsageSnapshot,
 } from '@/types';
 import { getProviderAccessState, providerAccessDotClass } from '@/utils/providerAccess';
-import { displayWindows, groupPrefix, hasQuotaGroups, windowLabel, windowValueLabel } from '@/utils/usageWindows';
+import { ringWindows, groupPrefix, hasQuotaGroups, windowLabel, windowValueLabel } from '@/utils/usageWindows';
 import { buildProjectSummaries } from '@/utils/projectActivity';
 import { formatUsd, todayCostUsd } from '@/utils/format';
 
@@ -167,7 +167,7 @@ const ProviderCard = ({
   }
 
   const meta = providerMeta[providerId];
-  const [primary, secondary] = displayWindows(snapshot);
+  const [primary, secondary] = ringWindows(snapshot);
   const primaryPct = Math.max(0, Math.min(100, primary?.utilization ?? 0));
   const secondaryPct = secondary ? Math.max(0, Math.min(100, secondary.utilization ?? 0)) : undefined;
   const costToday = todayCostUsd(trend?.points);
@@ -222,18 +222,20 @@ const ProviderCard = ({
               <NeonDial provider={providerId} primaryPct={primary && !primary.disabled ? 100-primaryPct : 0} secondaryPct={secondaryPct == null || secondary?.disabled ? undefined : 100-secondaryPct} />
             </div>
             <div className="pcard-gauge-legends">
+              {primary && (
               <div className="pcard-window-compact">
                 <span className="pcard-window-label">{groupPrefix(primary)}{windowLabel(primary)}</span>
-                <span className="pcard-window-pct" data-tone={primary?.disabled ? 'disabled' : primaryPct >= 100 ? 'exhausted' : primary?.window_type === 'weekly' || primary?.window_type === 'seven_day' ? 'weekly' : 'primary'}>
+                <span className="pcard-window-pct" data-tone="five_hour">
                   剩余 {(100-primaryPct).toFixed(0)}%
                 </span>
                 <ResetCountdown resetsAt={primary?.resets_at} className="pcard-reset" />
                 <LimitEta forecast={forecastFor(forecasts, primary)} className="pcard-reset" />
               </div>
+              )}
               {secondary && secondaryPct != null && (
                 <div className="pcard-window-compact">
                   <span className="pcard-window-label">{groupPrefix(secondary)}{windowLabel(secondary)}</span>
-                  <span className="pcard-window-pct" data-tone={secondary.disabled ? 'disabled' : secondaryPct >= 100 ? 'exhausted' : 'weekly'}>
+                  <span className="pcard-window-pct" data-tone="weekly">
                     剩余 {(100-secondaryPct).toFixed(0)}%
                   </span>
                   <ResetCountdown resetsAt={secondary?.resets_at} className="pcard-reset" />
@@ -245,11 +247,11 @@ const ProviderCard = ({
 
           {/* Usage bars, or every quota tile when the provider reports groups */}
           {hasQuotaGroups(snapshot) ? <AntigravityQuotas snapshot={snapshot} /> : <div className="pcard-usage-panel">
-            <div className="pcard-usage-row">
+            {primary && <div className="pcard-usage-row">
               <UsageBar pct={primaryPct} label={windowLabel(primary)+" 已用"} />
               <span className="pcard-usage-detail">{windowValueLabel(primary)}</span>
               {primary?.note && <span className="pcard-usage-note">{primary.note}</span>}
-            </div>
+            </div>}
             {secondary && (
               <div className="pcard-usage-row">
                 <UsageBar pct={secondaryPct ?? 0} label={windowLabel(secondary)+" 已用"} />

@@ -70,7 +70,7 @@ const OverviewCard = ({ provider, snapshot, trend, breakdown = [], alerts = [], 
       </div>
 
       {/* Center: Identity + metrics */}
-      <div className={primary?.group ? "overview-card-body grouped-body" : "overview-card-body"}>
+      <div className={snapshot?.windows.some(w => w.group) ? "overview-card-body grouped-body" : "overview-card-body"}>
         <div className="overview-card-title-row">
 
           <button type="button" className="overview-card-title" onClick={onClick}>{meta.label}</button>
@@ -79,14 +79,14 @@ const OverviewCard = ({ provider, snapshot, trend, breakdown = [], alerts = [], 
             className="overview-card-status-badge"
             style={{ color: access.color, borderColor: access.color }}
           >
-            {primary && snapshot ? '剩余额度 · '+new Date(snapshot.fetched_at).toLocaleTimeString('zh-CN',{hour12:false})+' 更新' : access.label}
+            {access.health === 'active' && snapshot ? '剩余额度 · '+new Date(snapshot.fetched_at).toLocaleTimeString('zh-CN',{hour12:false})+' 更新' : access.label}
           </span>
         </div>
 
         {/* Usage windows */}
         <div className="overview-card-windows">
-          {snapshot && primary ? (
-            <Remaining windows={snapshot.windows} />
+          {snapshot && access.health === 'active' ? (
+            <Remaining snapshot={snapshot} />
           ) : (
             <AccountConnection provider={provider} />
           )}

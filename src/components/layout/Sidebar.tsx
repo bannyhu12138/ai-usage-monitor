@@ -1,3 +1,4 @@
+import { UpdateButton } from '@/components/system/UpdateChecker';
 import PeriodSelector from '@/components/overview/PeriodSelector';
 import { GitCompareArrows, FolderKanban, Home, RefreshCw, Settings2 } from 'lucide-react';
 import { useMemo } from 'react';
@@ -44,6 +45,7 @@ const NavBar = ({ activePage, onNavigate, onRefresh, refreshBusy }: NavBarProps)
         </div>
 
         <div className="nav-header-right">
+          <UpdateButton compact />
           <button
             className="nav-action-btn"
             onClick={onRefresh}
@@ -80,7 +82,7 @@ const NavBar = ({ activePage, onNavigate, onRefresh, refreshBusy }: NavBarProps)
           >
             <FolderKanban size={13} />
           </button>
-          {enabledProvidersFiltered.length >= 2 ? (
+          {providers.filter(({ id }) => enabledProviders[id]).length >= 2 ? (
             <button
               className={`nav-pill ${activePage === 'comparison' ? 'nav-pill-active' : ''}`}
               onClick={() => onNavigate('comparison')}

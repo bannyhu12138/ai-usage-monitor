@@ -19,7 +19,6 @@ use tauri::image::Image;
 use tauri::menu::{Menu, MenuItemBuilder};
 use tauri::{AppHandle, Emitter, Manager};
 
-use crate::alerts::snapshot_percent;
 use crate::usage::aggregator;
 use crate::usage::models::{ProviderId, UsageSnapshot};
 use crate::usage_scanners;
@@ -98,15 +97,16 @@ pub fn build_badges(mode: TrayTitleMode, snapshots: &[UsageSnapshot]) -> Vec<Pro
         .into_iter()
         .filter_map(|provider| {
             let snapshot = snapshots.iter().find(|s| s.provider == provider)?;
+            let headline = snapshot.headline_windows();
             if snapshot.stale
                 || matches!(snapshot.source, crate::usage::models::DataSource::LocalLog)
-                || snapshot.headline_windows().is_empty()
+                || headline.is_empty()
             {
                 return None;
             }
-            let primary = snapshot_percent(snapshot);
-            let headline = snapshot.headline_windows();
-            let secondary = headline.get(1).map(|w| w.utilization);
+            let [outer, inner] = snapshot.ring_windows();
+            let primary = outer.map_or(100.0, |w| w.utilization);
+            let secondary = inner.map(|w| w.utilization);
             let windows: Vec<String> = headline
                 .iter()
                 .map(|w| {
@@ -430,7 +430,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn badge_uses_tightest_enabled_window_per_group() {
+    fn badge_uses_gemini_periods() {
         let mut s = snap(ProviderId::Antigravity, 10.0);
         let base = s.windows[0].clone();
         s.windows = [
@@ -448,17 +448,34 @@ mod tests {
             w
         })
         .collect();
+        s.windows[1].window_type = WindowType::Weekly;
+        s.windows.swap(0, 1);
         let mut single = s.clone();
         let badges = build_badges(TrayTitleMode::Percent, &[s]);
-        assert_eq!(badges[0].primary, 70.0);
+        assert_eq!(badges[0].primary, 10.0);
         assert_eq!(badges[0].secondary, Some(40.0));
 
         // A single group shows both of its windows.
         single.windows.truncate(2);
         let badges = build_badges(TrayTitleMode::Percent, &[single]);
-        assert_eq!(badges[0].primary, 40.0);
-        assert_eq!(badges[0].secondary, Some(10.0));
+        assert_eq!(badges[0].primary, 10.0);
+        assert_eq!(badges[0].secondary, Some(40.0));
     }
+
+    #[test]
+    fn weekly_only_keeps_the_outer_arc_empty() {
+        let mut s = snap(ProviderId::Antigravity, 32.0);
+        s.windows[0].window_type = WindowType::SevenDay;
+        s.windows[0].group = Some("Gemini Models".into());
+        let mut shared = s.windows[0].clone();
+        shared.group = Some("Claude/GPT".into());
+        shared.window_type = WindowType::FiveHour;
+        s.windows.push(shared);
+        let badges = build_badges(TrayTitleMode::Percent, &[s]);
+        assert_eq!(badges[0].primary, 100.0);
+        assert_eq!(badges[0].secondary, Some(32.0));
+    }
+
     use crate::usage::models::{
         DataProvenance, DataSource, UsageUnit, UsageWindow, WindowAccuracy, WindowType,
     };

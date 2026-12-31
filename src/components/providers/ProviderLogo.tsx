@@ -38,7 +38,7 @@ const ProviderLogo = ({ provider, size = 18, variant = 'default' }: ProviderLogo
         display: 'block',
         borderRadius: variant === 'widget-core' ? 0 : '50%',
         objectFit: 'contain',
-        background: variant === 'widget-core' ? 'transparent' : 'rgba(255, 255, 255, 0.9)',
+        background: variant === 'widget-core' ? 'transparent' : 'rgba(10, 16, 30, 0.92)',
         padding: variant === 'widget-core' ? 0 : Math.max(1, size * 0.08),
         boxShadow: variant === 'widget-core' ? 'none' : '0 0 0 1px rgba(255,255,255,0.15)',
         transform: `translate(${optics.x}px, ${optics.y}px) scale(${optics.scale})`,

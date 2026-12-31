@@ -1,3 +1,4 @@
+import { UpdateButton } from '@/components/system/UpdateChecker';
 import AccountConnection from '@/components/providers/AccountConnection';
 import { useState, useEffect, useMemo } from 'react';
 import { Bell, Download, MenuSquare, Monitor, Palette, Power, RefreshCw, Server, Wallet } from 'lucide-react';
@@ -237,6 +238,7 @@ const SettingsPage = () => {
     <div className="stg-page">
       {/* Settings / About toggle */}
       <div className="stg-toggle-row">
+        {view === "settings" && <UpdateButton />}
         <button
           className={`stg-toggle-btn ${view === 'settings' ? 'stg-toggle-active' : ''}`}
           onClick={() => setView('settings')}

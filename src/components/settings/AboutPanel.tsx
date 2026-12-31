@@ -1,3 +1,4 @@
+import { UpdateButton } from '@/components/system/UpdateChecker';
 import { Activity, Cpu, FolderOpen, Github, LayoutDashboard, Package } from 'lucide-react';
 import { openPath, openUrl } from '@tauri-apps/plugin-opener';
 import { invoke } from '@tauri-apps/api/core';
@@ -84,6 +85,7 @@ const AboutPanel = () => (
         <div className="abt-version-cell">
           <span className="abt-version-label">Version</span>
           <span className="abt-version-value">{APP_VERSION}</span>
+          <UpdateButton />
         </div>
         <div className="abt-version-cell">
           <span className="abt-version-label">Track</span>

@@ -1,12 +1,12 @@
 {
   "name": "open-token-monitor",
   "private": true,
-  "version": "0.4.9",
+  "version": "0.5.0",
   "description": "Local-first desktop monitor for Claude, Codex, and Antigravity usage.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Hitheshkaranth/OpenTokenMonitor.git"
+    "url": "git+https://github.com/bannyhu12138/ai-usage-monitor.git"
   },
   "type": "module",
   "scripts": {

@@ -30,6 +30,167 @@ use crate::{
 };
 
 // ───────────────────────── Updater ─────────────────────────
+const RELEASE_API: &str =
+    "https://api.github.com/repos/bannyhu12138/ai-usage-monitor/releases/latest";
+#[derive(serde::Deserialize)]
+struct Release {
+    tag_name: String,
+    html_url: String,
+    body: Option<String>,
+    assets: Vec<ReleaseAsset>,
+}
+#[derive(serde::Deserialize)]
+struct ReleaseAsset {
+    name: String,
+    browser_download_url: String,
+}
+#[derive(serde::Serialize)]
+pub struct GithubUpdate {
+    has_update: bool,
+    current_version: String,
+    latest_version: String,
+    release_url: String,
+    dmg_url: Option<String>,
+    dmg_name: Option<String>,
+    notes: String,
+}
+
+fn newer(current: &str, latest: &str) -> Result<bool, String> {
+    let parse = |s: &str| {
+        semver::Version::parse(s.strip_prefix('v').unwrap_or(s)).map_err(|e| e.to_string())
+    };
+    Ok(parse(latest)?.cmp_precedence(&parse(current)?).is_gt())
+}
+
+fn valid_package(url: &str, name: &str) -> bool {
+    let allowed = |s: &str| {
+        s.starts_with("https://github.com/bannyhu12138/ai-usage-monitor/")
+            || s.starts_with("https://objects.githubusercontent.com/")
+    };
+    allowed(url)
+        && reqwest::Url::parse(url).is_ok_and(|u| allowed(u.as_str()))
+        && name.ends_with(".dmg")
+        && !name.starts_with('.')
+        && name.len() <= 255
+        && !name.chars().any(|c| c.is_control() || "/\\:".contains(c))
+}
+
+async fn github_get(url: &str, seconds: u64) -> Result<reqwest::Response, String> {
+    reqwest::Client::builder()
+        .https_only(true)
+        .user_agent("OpenTokenMonitor")
+        .timeout(std::time::Duration::from_secs(seconds))
+        .build()
+        .map_err(|e| e.to_string())?
+        .get(url)
+        .send()
+        .await
+        .and_then(reqwest::Response::error_for_status)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn check_github_update(current_version: String) -> Result<GithubUpdate, String> {
+    let release: Release = github_get(RELEASE_API, 15)
+        .await?
+        .json()
+        .await
+        .map_err(|e| e.to_string())?;
+    let asset = release
+        .assets
+        .into_iter()
+        .filter(|a| valid_package(&a.browser_download_url, &a.name))
+        .filter_map(|a| {
+            let n = a.name.to_ascii_lowercase();
+            let arm = n.contains("aarch64") || n.contains("arm64");
+            let intel = n.contains("x86_64") || n.contains("x64");
+            let native = if cfg!(target_arch = "aarch64") {
+                arm
+            } else {
+                intel
+            };
+            (native || !(arm || intel) || n.contains("universal")).then_some((native, a))
+        })
+        .max_by_key(|(native, _)| *native)
+        .map(|(_, a)| a);
+    Ok(GithubUpdate {
+        has_update: newer(&current_version, &release.tag_name)?,
+        current_version,
+        latest_version: release.tag_name.trim_start_matches('v').to_owned(),
+        release_url: release.html_url,
+        dmg_url: asset.as_ref().map(|a| a.browser_download_url.clone()),
+        dmg_name: asset.map(|a| a.name),
+        notes: release.body.unwrap_or_default(),
+    })
+}
+
+#[tauri::command]
+pub async fn download_and_open_update(dmg_url: String, dmg_name: String) -> Result<(), String> {
+    use tokio::io::AsyncWriteExt;
+    if !valid_package(&dmg_url, &dmg_name) {
+        return Err("无效的升级包地址或文件名".into());
+    }
+    if !cfg!(target_os = "macos") {
+        return Err("DMG 仅适用于 macOS".into());
+    }
+    let dir = dirs::home_dir().ok_or("未找到用户目录")?.join("Downloads");
+    tokio::fs::create_dir_all(&dir)
+        .await
+        .map_err(|e| e.to_string())?;
+    let path = dir.join(dmg_name);
+    let mut response = github_get(&dmg_url, 600).await?;
+    let temp = tempfile::NamedTempFile::new_in(dir).map_err(|e| e.to_string())?;
+    let (file, temp_path) = temp.into_parts();
+    let mut file = tokio::fs::File::from_std(file);
+    while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
+        file.write_all(&chunk).await.map_err(|e| e.to_string())?;
+    }
+    file.flush().await.map_err(|e| e.to_string())?;
+    drop(file);
+    temp_path.persist(&path).map_err(|e| e.to_string())?;
+    if !tokio::process::Command::new("/usr/bin/open")
+        .arg(path)
+        .status()
+        .await
+        .map_err(|e| e.to_string())?
+        .success()
+    {
+        return Err("已下载，请在 Downloads 中手动打开 DMG".into());
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod github_update_tests {
+    use super::*;
+    #[test]
+    fn semantic_versions() {
+        assert!(newer("0.4.9", "v0.5.0").unwrap());
+        assert!(newer("0.5.9", "0.5.10").unwrap());
+        assert!(!newer("0.5.0", "v0.5.0-rc.1").unwrap());
+        assert!(!newer("0.5.0", "0.5.0+build").unwrap());
+        assert!(newer("0.5.0", "latest").is_err());
+    }
+    #[test]
+    fn update_allowlist() {
+        let url = "https://github.com/bannyhu12138/ai-usage-monitor/releases/download/v1/app.dmg";
+        assert!(valid_package(url, "app.dmg"));
+        assert!(valid_package(
+            "https://objects.githubusercontent.com/file",
+            "app.dmg"
+        ));
+        for bad in [
+            "https://objects.githubusercontent.com.evil.org/file",
+            "https://github.com/bannyhu12138/ai-usage-monitor/../other",
+            "http://objects.githubusercontent.com/file",
+        ] {
+            assert!(!valid_package(bad, "app.dmg"));
+        }
+        for bad in ["../app.dmg", "a/b.dmg", "a\\b.dmg", "app.zip", ".dmg"] {
+            assert!(!valid_package(url, bad));
+        }
+    }
+}
 
 /// Placeholder shipped in `tauri.conf.json` before a real signing keypair is
 /// generated. See BUILDING.md → "Release signing".
