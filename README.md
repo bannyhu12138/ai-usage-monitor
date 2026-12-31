@@ -8,7 +8,7 @@
 
 Live usage limits, exact per-project costs, and time-to-limit alerts for **Claude Code**, **Codex**, and **Antigravity** — read from your own machine, never a SaaS dashboard.
 
-[![Version](https://img.shields.io/badge/version-0.4.8-blue.svg)](https://github.com/bannyhu12138/ai-usage-monitor)
+[![Version](https://img.shields.io/badge/version-0.4.9-blue.svg)](https://github.com/bannyhu12138/ai-usage-monitor)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey.svg)](#-install)
 [![Local-first](https://img.shields.io/badge/data-local--first-success.svg)](#-privacy)
@@ -438,3 +438,15 @@ OpenToken Monitor is not affiliated with Anthropic, OpenAI, or Google.
 [⬆ Back to top](#opentoken-monitor)
 
 </div>
+
+### macOS WidgetKit preview (Apple Silicon, macOS 14+)
+
+Build with `npm run tauri -- build --bundles app`, then run
+`bash scripts/package-widget-macos.sh` to embed the small and medium widgets.
+Set `WIDGET_SIGN_IDENTITY` to sign both targets with the same Apple signing identity.
+The default ad hoc build is experimental. On macOS 27 the extension registered
+but failed during system startup. Gallery availability and sandbox access to
+the quota snapshot still need validation before distribution.
+
+The running app writes remaining percentages and freshness metadata locally
+in its Application Support Widget directory. No iCloud account is required.

@@ -1,0 +1,24 @@
+#!/bin/bash
+# Run after npm run tauri -- build --bundles app on Apple Silicon.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+app=src-tauri/target/release/bundle/macos/OpenTokenMonitor.app
+src=src-tauri/widget
+ext="$app/Contents/PlugIns/OpenTokenWidget.appex"
+version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")
+out="${1:-$PWD/src-tauri/target/release/bundle/OpenTokenMonitor-${version}-arm64.dmg}"
+mkdir -p "$ext/Contents/MacOS" "$ext/Contents/Resources"
+cp "$src/Info.plist" "$ext/Contents/"
+for key in CFBundleVersion CFBundleShortVersionString; do
+  /usr/libexec/PlistBuddy -c "Set :$key $version" "$ext/Contents/Info.plist"
+done
+cp public/providers/{antigravity-icon,claude-ai-icon,chatgpt-icon}.png "$ext/Contents/Resources/"
+xcrun swiftc -parse-as-library -target arm64-apple-macos14.0 -application-extension -O "$src/OpenTokenWidget.swift" -o "$ext/Contents/MacOS/OpenTokenWidget"
+codesign --force --sign "${WIDGET_SIGN_IDENTITY:--}" --options runtime --entitlements "$src/Widget.entitlements" "$ext"
+codesign --force --sign "${WIDGET_SIGN_IDENTITY:--}" --options runtime --entitlements src-tauri/entitlements.plist "$app"
+codesign --verify --deep --strict "$app"
+stage=$(mktemp -d)
+ditto "$app" "$stage/OpenTokenMonitor.app"
+ln -s /Applications "$stage/Applications"
+hdiutil create -volname "OpenTokenMonitor $version" -srcfolder "$stage" -format UDZO "$out"
+hdiutil verify "$out"

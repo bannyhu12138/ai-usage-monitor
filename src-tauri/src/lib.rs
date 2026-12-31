@@ -49,6 +49,8 @@ mod tray_promote;
 mod usage;
 mod usage_scanners;
 mod watchers;
+#[cfg(target_os = "macos")]
+mod widget;
 
 use crate::alerts::ThresholdConfig;
 use post_refresh::on_snapshots_updated;

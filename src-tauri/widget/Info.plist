@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>DTPlatformName</key><string>macosx</string>
+<key>CFBundleIdentifier</key><string>com.opentokenmonitor.desktop.QuotaWidget</string>
+<key>CFBundleExecutable</key><string>OpenTokenWidget</string>
+<key>CFBundleDisplayName</key><string>OpenTokenMonitor</string>
+<key>CFBundleName</key><string>OpenTokenWidget</string>
+<key>CFBundlePackageType</key><string>XPC!</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundleShortVersionString</key><string>0.4.9</string>
+<key>CFBundleVersion</key><string>0.4.9</string>
+<key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSExtension</key><dict><key>NSExtensionPointIdentifier</key><string>com.apple.widgetkit-extension</string></dict>
+</dict></plist>

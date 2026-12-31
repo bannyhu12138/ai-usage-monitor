@@ -10,6 +10,12 @@ use crate::usage::models::{ProviderId, UsageSnapshot};
 use crate::{alert_engine, tray, AppState};
 
 pub fn on_snapshots_updated(app: &AppHandle, snapshots: &[UsageSnapshot]) {
+    #[cfg(target_os = "macos")]
+    if let Ok(base) = app.path().app_data_dir() {
+        if let Err(err) = crate::widget::publish(&base, snapshots) {
+            tracing::warn!("Widget snapshot: {err}");
+        }
+    }
     tray::update_tray_tooltip(app, snapshots);
     render_tray_title(app, snapshots);
     alert_engine::evaluate(app, snapshots);
