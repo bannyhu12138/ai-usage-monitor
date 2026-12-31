@@ -1,3 +1,4 @@
+import { useUsageStore } from '@/stores/usageStore';
 import ProviderLogo from '@/components/providers/ProviderLogo';
 import { ProviderId, ProviderStatus, UsageAlert, UsageSnapshot } from '@/types';
 import { getProviderAccessState } from '@/utils/providerAccess';
@@ -11,7 +12,9 @@ type DiagnosticsPanelProps = {
   globalError?: string;
 };
 
-const DiagnosticsPanel = ({ statuses, snapshots, alerts, globalError }: DiagnosticsPanelProps) => (
+const DiagnosticsPanel = ({ statuses, snapshots, alerts, globalError }: DiagnosticsPanelProps) => {
+  const auth = useUsageStore(s => s.authStates);
+  return (
   <div className="stg-section stg-diag">
     <span className="stg-section-title" style={{ marginBottom: 2 }}>Diagnostics</span>
     {globalError && (
@@ -21,7 +24,7 @@ const DiagnosticsPanel = ({ statuses, snapshots, alerts, globalError }: Diagnost
       {providers.map((provider) => {
         const status = statuses[provider];
         const snapshot = snapshots[provider];
-        const access = getProviderAccessState(status, snapshot);
+        const access = getProviderAccessState(status, snapshot, auth[provider]);
         return (
           <div key={provider} className="stg-diag-row">
             <ProviderLogo provider={provider} size={12} />
@@ -38,4 +41,5 @@ const DiagnosticsPanel = ({ statuses, snapshots, alerts, globalError }: Diagnost
   </div>
 );
 
+};
 export default DiagnosticsPanel;

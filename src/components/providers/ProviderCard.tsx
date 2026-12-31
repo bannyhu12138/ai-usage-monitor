@@ -154,7 +154,7 @@ const ProviderCard = ({
     return activeCwds.size;
   }, [providerId, allRecentActivity]);
 
-  if (!snapshot || !providerId) {
+  if (!snapshot?.windows.length || !providerId) {
     return (
       <div className="pcard-empty">
         <div className="pcard-empty-label" style={{ color: access.color }}>{access.label}</div>

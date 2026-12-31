@@ -210,7 +210,10 @@ impl UsageProvider for CodexProvider {
 
         Ok(UsageSnapshot {
             provider: ProviderId::Codex,
-            windows: vec![
+            windows: if session == 0 && weekly == 0 {
+                Vec::new()
+            } else {
+                vec![
                 UsageWindow::approximate(
                     WindowType::Session,
                     session,
@@ -227,7 +230,8 @@ impl UsageProvider for CodexProvider {
                     UsageUnit::Tokens,
                     "Estimated from rolling seven-day Codex log totals, not an official quota endpoint.",
                 ),
-            ],
+            ]
+            },
             credits: None,
             plan: None,
             fetched_at: Utc::now(),

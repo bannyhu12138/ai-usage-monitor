@@ -189,6 +189,9 @@ pub async fn refresh_provider(
     app: AppHandle,
     state: State<'_, AppState>,
 ) -> Result<UsageSnapshot, String> {
+    if provider == ProviderId::Antigravity {
+        crate::providers::antigravity::retry_failed().await;
+    }
     usage_scanners::invalidate_activity_cache();
     let snapshot = aggregator::refresh_provider(
         &state.registry,

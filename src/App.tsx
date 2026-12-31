@@ -229,6 +229,20 @@ const App = () => {
       return <SettingsPage />;
     }
 
+    if (page === 'overview' && activeProviders.length > 0) {
+      return (
+        <ProviderOverview
+          providers={activeProviders}
+          snapshots={snapshots}
+          trends={trends}
+          modelBreakdowns={modelBreakdowns}
+          alerts={alerts}
+          statuses={statuses}
+          onNavigate={(provider) => setPage(provider)}
+        />
+      );
+    }
+
     if (loading && !snapshots.claude && !snapshots.codex && !snapshots.antigravity) {
       return <LoadingState />;
     }
@@ -248,19 +262,6 @@ const App = () => {
           title="No usage data yet"
           message="No provider returned usage statistics. Add credentials or verify local CLI logs."
           ctaLabel="Open Settings"
-        />
-      );
-    }
-
-    if (page === 'overview') {
-      return (
-        <ProviderOverview
-          snapshots={snapshots}
-          trends={trends}
-          modelBreakdowns={modelBreakdowns}
-          alerts={alerts}
-          statuses={statuses}
-          onNavigate={(provider) => setPage(provider)}
         />
       );
     }

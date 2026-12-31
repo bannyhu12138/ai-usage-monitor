@@ -1,3 +1,4 @@
+import AccountConnection from './AccountConnection';
 import ProviderLogo from '@/components/providers/ProviderLogo';
 import Sparkline from '@/components/charts/Sparkline';
 
@@ -14,7 +15,7 @@ import { getProviderAccessState, providerAccessDotClass } from '@/utils/provider
 import { displayWindows, groupPrefix } from '@/utils/usageWindows';
 import { useUsageStore } from '@/stores/usageStore';
 import { formatUsd, todayCostUsd } from '@/utils/format';
-import { activateOnKey } from '@/components/glass/GlassPanel';
+
 
 const providerMeta: Record<ProviderId, { label: string; tint: 'claude' | 'codex' | 'antigravity'; color: string }> = {
   claude: { label: 'Claude', tint: 'claude', color: '#ff53af' },
@@ -58,24 +59,20 @@ type OverviewCardProps = {
 
 const OverviewCard = ({ provider, snapshot, trend, breakdown = [], alerts = [], status, onClick }: OverviewCardProps) => {
   const meta = providerMeta[provider];
-  const [primary, secondary] = displayWindows(snapshot);
-  const primaryPct = Math.max(0, Math.min(100, primary?.utilization ?? 0));
-  const secondaryPct = secondary ? Math.max(0, Math.min(100, secondary.utilization ?? 0)) : undefined;
+
   const costToday = todayCostUsd(trend?.points);
   const authState = useUsageStore((s) => s.authStates[provider]);
   const forecasts = useUsageStore((s) => s.forecasts[provider]);
   const access = getProviderAccessState(status, snapshot, authState);
+  const [primary, secondary] = displayWindows(access.health === 'active' ? snapshot : undefined);
+  const primaryPct = Math.max(0, Math.min(100, primary?.utilization ?? 0));
+  const secondaryPct = secondary ? Math.max(0, Math.min(100, secondary.utilization ?? 0)) : undefined;
   const healthClass = providerAccessDotClass(access.health);
 
   return (
     <div
       className={`overview-card-v2 glass-${meta.tint}`}
-      onClick={onClick}
-      onKeyDown={activateOnKey(onClick)}
-      role="button"
-      tabIndex={0}
-      aria-label={`${meta.label} details`}
-      title={access.detail}
+      onClick={event => { if (!(event.target as Element).closest("dialog,button")) onClick(); }}
     >
       {/* Left: Gauge */}
       <div className="overview-card-gauge-wrap">
@@ -100,7 +97,7 @@ const OverviewCard = ({ provider, snapshot, trend, breakdown = [], alerts = [], 
       <div className="overview-card-body">
         <div className="overview-card-title-row">
 
-          <span className="overview-card-title">{meta.label}</span>
+          <button type="button" className="overview-card-title" onClick={onClick}>{meta.label}</button>
           <span className={`nav-tab-dot ${healthClass}`} />
           <span
             className="overview-card-status-badge"
@@ -140,14 +137,11 @@ const OverviewCard = ({ provider, snapshot, trend, breakdown = [], alerts = [], 
               )}
             </>
           ) : (
-            <span className="widget-provider-empty" title={access.detail}>
-              {access.health === 'error' ? 'Unavailable' : 'Awaiting'}
-            </span>
+            <AccountConnection provider={provider} />
           )}
         </div>
 
         {/* Model + alerts row */}
-        {(breakdown.length > 0 || alerts.length > 0) && (
           <div className="overview-card-meta-row">
             {breakdown.length > 0 && (
               <span className="overview-card-model-chip">
@@ -171,7 +165,6 @@ const OverviewCard = ({ provider, snapshot, trend, breakdown = [], alerts = [], 
               </div>
             )}
           </div>
-        )}
       </div>
 
       {/* Right: Sparkline + cost */}
@@ -182,7 +175,7 @@ const OverviewCard = ({ provider, snapshot, trend, breakdown = [], alerts = [], 
         <div className="overview-card-cost-row">
           <span className="overview-card-cost-label">Today</span><span className="overview-card-cost">{trend?.points.length ? formatUsd(costToday) : "—"}</span>
           <span className="overview-card-cost-label">
-            {trend ? `${trend.days}d · ${formatUsd(trend.total_cost_usd)}` : ""}
+            {trend?.points.length ? `${trend.days}d · ${formatUsd(trend.total_cost_usd)}` : ""}
           </span>
         </div>
       </div>

@@ -205,6 +205,18 @@ where
     result
 }
 
+// Explicit account checks should not replay a failed pre-login request.
+pub(crate) async fn retry_failed() {
+    if let Some(cache) = CACHE.get() {
+        let mut guard = cache.lock().await;
+        if let Some(entry) = guard.as_mut() {
+            if !matches!(&entry.result, Ok(snapshot) if !snapshot.stale) {
+                entry.checked = Instant::now() - Duration::from_secs(31);
+            }
+        }
+    }
+}
+
 pub async fn fetch() -> Result<UsageSnapshot, String> {
     cached(
         CACHE.get_or_init(|| Mutex::new(None)),

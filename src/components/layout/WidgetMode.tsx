@@ -67,6 +67,7 @@ const WidgetMode = ({
   const [activityProvider, setActivityProvider] = useState<ProviderId>(
     providers.includes('codex') ? 'codex' : providers[0] ?? 'codex'
   );
+  const authStates = useUsageStore(s => s.authStates);
   const allForecasts = useUsageStore((s) => s.forecasts);
 
   useEffect(() => {
@@ -147,12 +148,12 @@ const WidgetMode = ({
         <div className="widget-usage-grid">
           {providers.map((id) => {
             const snapshot = snapshots[id];
-            const access = getProviderAccessState(statuses[id], snapshot);
-            const [primary, secondary] = displayWindows(snapshot);
+            const access = getProviderAccessState(statuses[id], snapshot, authStates[id]);
+            const [primary, secondary] = displayWindows(access.health === "active" ? snapshot : undefined);
             const forecasts = allForecasts[id];
             const primaryPct = Math.max(0, Math.min(100, primary?.utilization ?? 0));
             const secondaryPct = secondary ? Math.max(0, Math.min(100, secondary.utilization ?? 0)) : undefined;
-            const emptyStateLabel = access.health === 'error' ? 'Unavailable' : 'Awaiting';
+            const emptyStateLabel = '—';
 
             return (
               <GlassPanel

@@ -4,15 +4,7 @@ export type ProviderAccessHealth = ProviderStatus['health'] | 'unknown';
 
 export type ProviderAccessState = {
   health: ProviderAccessHealth;
-  label:
-    | 'Live'
-    | 'Local'
-    | 'Retrying'
-    | 'No access'
-    | 'Checking'
-    | 'Local — no auth'
-    | 'Local — auth expired'
-    | 'Local — fetch failed';
+  label: 'LIVE' | '未登录账号' | '额度暂不可用' | '检测中';
   detail: string;
   color: string;
 };
@@ -36,89 +28,16 @@ export const getProviderAccessState = (
   snapshot?: UsageSnapshot,
   authState?: AuthState
 ): ProviderAccessState => {
-  if (snapshot?.stale) {
-    return {
-      health: 'waiting',
-      label: 'Retrying',
-      detail: 'Live usage fetch failed, so cached data is being shown while the app retries.',
-      color: providerAccessColor('waiting'),
-    };
+  const live = snapshot && !snapshot.stale && snapshot.source !== 'local_log'
+    && snapshot.provenance !== 'derived_local' && snapshot.windows.some(w => !w.disabled);
+  if (live) return { health: 'active', label: 'LIVE', detail: '已获取实时额度', color: providerAccessColor('active') };
+  const expired = authState?.kind === 'oauth' && authState.expires_at_unix_secs != null
+    && authState.expires_at_unix_secs <= Date.now() / 1000;
+  if (authState?.kind === 'none' || expired) {
+    return { health: 'waiting', label: '未登录账号', detail: '未检测到有效的本机登录授权', color: '#ffc954' };
   }
-
-  if (snapshot && (snapshot.provenance === 'derived_local' || snapshot.source === 'local_log')) {
-    if (authState?.kind === 'none') {
-      return {
-        health: 'waiting',
-        label: 'Local — no auth',
-        detail: 'No provider auth was detected; showing usage derived from local session logs.',
-        color: providerAccessColor('waiting'),
-      };
-    }
-
-    if (authState?.kind === 'oauth') {
-      const nowUnix = Math.floor(Date.now() / 1000);
-      const expired =
-        authState.expires_at_unix_secs != null && authState.expires_at_unix_secs <= nowUnix;
-      if (expired) {
-        return {
-          health: 'waiting',
-          label: 'Local — auth expired',
-          detail: authState.last_error || 'OAuth is expired; click to refresh.',
-          color: providerAccessColor('waiting'),
-        };
-      }
-    }
-
-    // Auth handled by a local CLI/server (e.g. Antigravity): a local-log snapshot
-    // just means the server isn't running, not that anything failed.
-    if (authState?.kind === 'cli') {
-      return {
-        health: 'waiting',
-        label: 'Local',
-        detail: authState.last_error || 'Showing local data — start the CLI for live quota.',
-        color: providerAccessColor('waiting'),
-      };
-    }
-
-    return {
-      health: 'waiting',
-      label: 'Local — fetch failed',
-      detail: authState?.last_error || 'live fetch unavailable, retrying',
-      color: providerAccessColor('waiting'),
-    };
+  if (!authState && !snapshot && !status) {
+    return { health: 'unknown', label: '检测中', detail: '正在检测本机授权', color: providerAccessColor('unknown') };
   }
-
-  if (snapshot) {
-    return {
-      health: 'active',
-      label: 'Live',
-      detail: 'Usage data is accessible.',
-      color: providerAccessColor('active'),
-    };
-  }
-
-  if (status?.health === 'active') {
-    return {
-      health: 'waiting',
-      label: 'Retrying',
-      detail: 'Provider data was detected, but a fresh usage snapshot is not available yet.',
-      color: providerAccessColor('waiting'),
-    };
-  }
-
-  if (status?.message) {
-    return {
-      health: 'error',
-      label: 'No access',
-      detail: status.message,
-      color: providerAccessColor('error'),
-    };
-  }
-
-  return {
-    health: 'unknown',
-    label: 'Checking',
-    detail: 'Checking provider access.',
-    color: providerAccessColor('unknown'),
-  };
+  return { health: 'waiting', label: '额度暂不可用', detail: snapshot?.stale ? '上次读取的额度已过期' : '暂时无法读取实时额度', color: '#ff944f' };
 };

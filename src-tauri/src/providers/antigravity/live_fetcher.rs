@@ -35,10 +35,15 @@ fn cli_log_path() -> Option<PathBuf> {
 /// like: `... listening on random port at 65007 for HTTP`. The sibling HTTPS
 /// (gRPC) port is deliberately skipped — we speak plain Connect/JSON.
 pub fn discover_port() -> Option<u16> {
+    candidate_ports().first().copied()
+}
+
+fn candidate_ports() -> Vec<u16> {
+    let mut ports = Vec::new();
     // 1. Try finding port in the CLI log first
     if let Some(path) = cli_log_path() {
         if let Some(port) = discover_port_from_file(&path) {
-            return Some(port);
+            ports.push(port);
         }
     }
 
@@ -103,11 +108,16 @@ pub fn discover_port() -> Option<u16> {
 
     for (file_path, _) in candidate_files {
         if let Some(port) = discover_port_from_file(&file_path) {
-            return Some(port);
+            if !ports.contains(&port) {
+                ports.push(port);
+                if ports.len() >= 3 {
+                    break;
+                }
+            }
         }
     }
 
-    None
+    ports
 }
 
 fn discover_port_from_file(path: &Path) -> Option<u16> {
@@ -150,14 +160,25 @@ async fn connect_call(client: &reqwest::Client, port: u16, method: &str) -> Resu
 }
 
 pub async fn fetch_quota() -> Result<AntigravityLive, String> {
-    let port = discover_port().ok_or("Antigravity CLI not running (no loopback port)")?;
     let client = reqwest::Client::builder()
+        .no_proxy()
         .timeout(std::time::Duration::from_secs(4))
         .build()
         .map_err(|e| e.to_string())?;
 
-    let status = connect_call(&client, port, "GetUserStatus").await?;
-    let models = connect_call(&client, port, "GetAvailableModels").await?;
+    let mut error = "No Antigravity local server found".to_string();
+    for port in candidate_ports() {
+        match fetch_at(&client, port).await {
+            Ok(live) => return Ok(live),
+            Err(e) => error = e,
+        }
+    }
+    Err(error)
+}
+
+async fn fetch_at(client: &reqwest::Client, port: u16) -> Result<AntigravityLive, String> {
+    let status = connect_call(client, port, "GetUserStatus").await?;
+    let models = connect_call(client, port, "GetAvailableModels").await?;
 
     let plan_status = status.pointer("/userStatus/planStatus");
     let plan_info = plan_status.and_then(|p| p.get("planInfo"));

@@ -109,6 +109,9 @@ pub fn build_badges(mode: TrayTitleMode, snapshots: &[UsageSnapshot]) -> Vec<Pro
         .into_iter()
         .filter_map(|provider| {
             let snapshot = snapshots.iter().find(|s| s.provider == provider)?;
+            if snapshot.stale || snapshot.headline_windows().is_empty() {
+                return None;
+            }
             let primary = snapshot_percent(snapshot);
             let headline = snapshot.headline_windows();
             let secondary = headline.get(1).map(|w| w.utilization);
@@ -504,6 +507,18 @@ mod tests {
         second.utilization = secondary;
         s.windows.push(second);
         s
+    }
+
+    #[test]
+    fn skip_missing_and_stale_but_keep_real_zero() {
+        let mut empty = snap(ProviderId::Claude, 0.0);
+        empty.windows.clear();
+        let mut old = snap(ProviderId::Codex, 20.0);
+        old.stale = true;
+        let zero = snap(ProviderId::Antigravity, 0.0);
+        let badges = build_badges(TrayTitleMode::Percent, &[empty, old, zero]);
+        assert_eq!(badges.len(), 1);
+        assert_eq!(badges[0].provider, ProviderId::Antigravity);
     }
 
     #[test]

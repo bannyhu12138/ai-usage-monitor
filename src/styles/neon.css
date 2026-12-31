@@ -129,3 +129,56 @@ html[data-theme="dark"] {
   box-shadow: inset 0 0 12px #00eaff66,0 0 12px #00eaff88;
 }
 [data-theme="dark"] .overview-card-status-badge { text-shadow: 0 0 7px currentColor; }
+
+/* Keep the same baselines with two, one or no usage windows. */
+.overview-card-body {
+  display: grid; grid-template-rows: 24px 50px 17px; gap: 6px;
+  grid-template-columns: minmax(0,1fr); align-items: center;
+}
+button.overview-card-title {
+  padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
+  font-size: 17px; font-weight: 650;
+}
+.overview-card-windows { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.overview-card-window:has(.grouped) { padding: 0; }
+.overview-card-window-head, .overview-card-window-head:has(.grouped) {
+  flex-wrap: nowrap; gap: 7px; min-height: 26px;
+}
+.overview-card-window-head .widget-provider-window-label {
+  font-size: 9px; letter-spacing: .025em; padding: 0 4px; white-space: nowrap;
+  overflow: hidden; justify-content: flex-start;
+}
+.overview-card-pct { font-variant-numeric: tabular-nums; }
+.overview-card-window .overview-card-reset { white-space: nowrap; }
+.overview-card-meta-row { min-width: 0; }
+.overview-card-model-chip { max-width: 100%; }
+.overview-card-status-badge { font-size: 9px; letter-spacing: .035em; }
+.connect-account, .account-dialog button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  cursor: pointer; font-size: 11px; font-weight: 600; padding: 7px 12px;
+  border: 1px solid #00cbe388; color: var(--text-primary);
+  background: #00cbe312; border-radius: 9px;
+}
+.overview-card-windows .connect-account { grid-column: 1/-1; justify-self: start; }
+.connect-account:hover,.account-dialog button:hover { background: #00cbe32c; }
+.account-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.account-list .connect-account { flex: auto; padding: 7px; }
+.account-dialog {
+  width: min(370px,90%); padding: 20px; color: var(--text-primary);
+  background: #0c1425; border: 1px solid #39edff80; border-radius: 16px;
+  box-shadow: 0 0 36px #00eaff26; font-size: 12px; line-height: 1.6;
+  cursor: auto; text-align: left; white-space: normal; font-weight: 400;
+}
+[data-theme="light"] .account-dialog { background: #fff; }
+.account-dialog::backdrop { background: #020611ce; }
+.account-dialog header,.account-dialog footer { display: flex; align-items: center; gap: 10px; }
+.account-dialog header { font-size: 16px; font-weight: 650; margin-bottom: 12px; }
+.account-dialog header button { margin-left: auto; font-size: 18px; border: 0; padding: 0 8px; }
+.account-dialog p { color: var(--text-secondary); margin: 9px 0; }
+.account-dialog footer { margin-top: 16px; }
+.account-dialog [role=status]:not(:empty) { margin-top: 10px; user-select: text; overflow-wrap: anywhere; }
+@media (max-width:760px) {
+  .overview-card-spark-col { width: 21%; }
+  .overview-card-window-head .widget-provider-window-label { font-size: 8px; }
+  .overview-card-pct { font-size: 18px; }
+}

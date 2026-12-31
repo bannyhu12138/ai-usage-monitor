@@ -1,3 +1,4 @@
+import { useUsageStore } from '@/stores/usageStore';
 import RecentActivitySlides from '@/components/activity/RecentActivitySlides';
 import GlassPanel from '@/components/glass/GlassPanel';
 import GlassPill from '@/components/glass/GlassPill';
@@ -41,13 +42,14 @@ const WidgetActivityView = ({
   const meta = providerMeta[provider];
   const topModel = modelBreakdowns[provider][0];
   const entries = recentActivity[provider];
-  const activeAccess = getProviderAccessState(statuses[provider], snapshots[provider]);
+  const auth = useUsageStore(s => s.authStates);
+  const activeAccess = getProviderAccessState(statuses[provider], snapshots[provider], auth[provider]);
 
   return (
     <div className="widget-activity-root">
       <div className="widget-activity-pill-row">
         {providers.map((id) => {
-          const access = getProviderAccessState(statuses[id], snapshots[id]);
+          const access = getProviderAccessState(statuses[id], snapshots[id], auth[id]);
           return (
             <GlassPill
               key={id}

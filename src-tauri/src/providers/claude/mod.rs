@@ -65,7 +65,10 @@ impl ClaudeProvider {
         let seven_day_limit = 5_000_000;
         Ok(UsageSnapshot {
             provider: ProviderId::Claude,
-            windows: vec![
+            windows: if day_tokens == 0 && week_tokens == 0 {
+                Vec::new()
+            } else {
+                vec![
                 UsageWindow::approximate(
                     WindowType::FiveHour,
                     day_tokens,
@@ -82,7 +85,8 @@ impl ClaudeProvider {
                     UsageUnit::Tokens,
                     "Estimated from Claude seven-day log totals, not the provider's live subscription counter.",
                 ),
-            ],
+            ]
+            },
             credits: None,
             plan: None,
             fetched_at: now,

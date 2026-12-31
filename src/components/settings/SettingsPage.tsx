@@ -1,3 +1,4 @@
+import AccountConnection from '@/components/providers/AccountConnection';
 import { useState, useEffect, useMemo } from 'react';
 import { Bell, Download, MenuSquare, Monitor, Palette, Power, RefreshCw, Server, Wallet } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
@@ -7,10 +8,10 @@ import GlassButton from '@/components/glass/GlassButton';
 import DiagnosticsPanel from '@/components/states/DiagnosticsPanel';
 import ProviderLogo from '@/components/providers/ProviderLogo';
 import AboutPanel from '@/components/settings/AboutPanel';
-import { Budget, BudgetForecast, ExportFormat, PerProviderThresholds, ProviderId, ProviderStatus, RefreshCadence, TrayTitleMode } from '@/types';
+import { Budget, BudgetForecast, ExportFormat, PerProviderThresholds, ProviderId, RefreshCadence, TrayTitleMode } from '@/types';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useUsageStore } from '@/stores/usageStore';
-import { providerAccessColor } from '@/utils/providerAccess';
+import { getProviderAccessState } from '@/utils/providerAccess';
 
 const providers: ProviderId[] = ['claude', 'codex', 'antigravity'];
 
@@ -49,11 +50,6 @@ const cadenceOptions: { value: RefreshCadence; label: string; note: string; badg
 
 type SettingsView = 'settings' | 'about';
 
-const healthLabel = (health?: ProviderStatus['health']) => {
-  if (health === 'active') return 'active';
-  if (health === 'error') return 'error';
-  return 'waiting';
-};
 
 const formatCadenceLabel = (cadence: RefreshCadence) =>
   cadenceOptions.find((option) => option.value === cadence)?.label ?? cadence;
@@ -119,6 +115,7 @@ const SettingsPage = () => {
 
   const snapshots = useUsageStore((s) => s.snapshots);
   const costHistory = useUsageStore((s) => s.costHistory);
+  const authStates = useUsageStore(s => s.authStates);
   const statuses = useUsageStore((s) => s.statuses);
   const alerts = useUsageStore((s) => s.alerts);
   const error = useUsageStore((s) => s.error);
@@ -141,7 +138,7 @@ const SettingsPage = () => {
   // Live previews of the text beside each provider's ring badge, mirroring
   // the backend's build_badges (cost rows are keyed by UTC day).
   const trayPreviews = useMemo(() => {
-    const live = providers.filter((p) => snapshots[p]).slice(0, 3);
+    const live = providers.filter((p) => snapshots[p]?.windows.length && !snapshots[p]?.stale && snapshots[p]?.source !== "local_log").slice(0, 3);
     const percent = live.map((p) => `${Math.round(snapshots[p]?.windows[0]?.utilization ?? 0)}%`).join(' · ');
     const today = new Date().toISOString().slice(0, 10);
     const cost = live
@@ -152,7 +149,7 @@ const SettingsPage = () => {
         return `$${spent.toFixed(0)}`;
       })
       .join(' · ');
-    return { off: 'hidden', percent: percent || '0%', cost: cost || '$0' } satisfies Record<TrayTitleMode, string>;
+    return { off: 'hidden', percent: percent || '—', cost: cost || '—' } satisfies Record<TrayTitleMode, string>;
   }, [snapshots, costHistory]);
 
   const trayTitleOptions: { value: TrayTitleMode; label: string }[] = [
@@ -250,6 +247,7 @@ const SettingsPage = () => {
 
       {view === 'settings' ? (
         <>
+          <div className="account-list">{providers.map(provider => <AccountConnection key={provider} provider={provider} settings />)}</div>
           {/* Control surface metrics */}
           <div className="stg-metrics-row">
             {surfaceCards.map((card) => {
@@ -368,7 +366,7 @@ const SettingsPage = () => {
             <div className="stg-providers">
               {providers.map((provider) => {
                 const snapshot = snapshots[provider];
-                const status = statuses[provider];
+                const access = getProviderAccessState(statuses[provider], snapshot, authStates[provider]);
                 const providerAlertCount = alerts[provider].length;
                 const isEnabled = enabledProviders[provider];
 
@@ -381,8 +379,8 @@ const SettingsPage = () => {
                     <div className="stg-provider-top">
                       <ProviderLogo provider={provider} size={16} />
                       <span className="stg-provider-name">{providerLabels[provider]}</span>
-                      <span className="stg-badge" style={{ color: providerAccessColor(status?.health ?? 'waiting') }}>
-                        {healthLabel(status?.health)}
+                      <span className="stg-badge" style={{ color: access.color }}>
+                        {access.label}
                       </span>
                       <span className="stg-badge">{providerAlertCount} alerts</span>
                       <GlassToggle

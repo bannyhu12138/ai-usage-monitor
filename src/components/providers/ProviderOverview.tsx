@@ -9,6 +9,7 @@ import {
 } from '@/types';
 
 type ProviderOverviewProps = {
+  providers: ProviderId[];
   snapshots: Record<ProviderId, UsageSnapshot | undefined>;
   trends: Record<ProviderId, TrendData | undefined>;
   modelBreakdowns: Record<ProviderId, ModelBreakdownEntry[]>;
@@ -17,9 +18,10 @@ type ProviderOverviewProps = {
   onNavigate: (provider: ProviderId) => void;
 };
 
-const providers: ProviderId[] = ['claude', 'codex', 'antigravity'];
+
 
 const ProviderOverview = ({
+  providers,
   snapshots,
   trends,
   modelBreakdowns,
