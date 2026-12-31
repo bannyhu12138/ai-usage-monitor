@@ -61,7 +61,7 @@ export function UpdateChecker() {
     setStatus('正在下载');
     try {
       await invoke('download_and_open_update', { dmgUrl: release.dmg_url, dmgName: release.dmg_name });
-      setStatus('已下载并打开 DMG，拖入 Applications 即可');
+      setStatus('下载完成，应用将自动退出并打开安装映像...');
     } catch (error) {
       setStatus(`升级失败 · ${error}`);
     } finally {

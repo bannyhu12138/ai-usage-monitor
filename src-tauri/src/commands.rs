@@ -125,7 +125,11 @@ pub async fn check_github_update(current_version: String) -> Result<GithubUpdate
 }
 
 #[tauri::command]
-pub async fn download_and_open_update(dmg_url: String, dmg_name: String) -> Result<(), String> {
+pub async fn download_and_open_update(
+    app: tauri::AppHandle,
+    dmg_url: String,
+    dmg_name: String,
+) -> Result<(), String> {
     use tokio::io::AsyncWriteExt;
     if !valid_package(&dmg_url, &dmg_name) {
         return Err("无效的升级包地址或文件名".into());
@@ -148,15 +152,46 @@ pub async fn download_and_open_update(dmg_url: String, dmg_name: String) -> Resu
     file.flush().await.map_err(|e| e.to_string())?;
     drop(file);
     temp_path.persist(&path).map_err(|e| e.to_string())?;
-    if !tokio::process::Command::new("/usr/bin/open")
-        .arg(path)
-        .status()
-        .await
-        .map_err(|e| e.to_string())?
-        .success()
+    #[cfg(target_os = "macos")]
     {
-        return Err("已下载，请在 Downloads 中手动打开 DMG".into());
+        use std::os::unix::process::CommandExt;
+        use std::process::{Command, Stdio};
+
+        const HELPER: &str = r#"
+sleep 1
+open "$1" || exit 1
+sleep 2
+choice=$(osascript <<'APPLESCRIPT'
+set prompt to "请将 OpenTokenMonitor 拖入 Applications 完成安装。" & linefeed & linefeed & "安装完成后，是否推出安装映像并将 DMG 移到废纸篓？"
+return button returned of (display dialog prompt with title "OpenTokenMonitor 更新" buttons {"保留映像", "推出并移到废纸篓"} default button "推出并移到废纸篓")
+APPLESCRIPT
+) || exit 1
+if [ "$choice" = "推出并移到废纸篓" ]; then
+    for vol in /Volumes/OpenTokenMonitor*; do
+        [ -d "$vol" ] || continue
+        hdiutil detach "$vol" -quiet || hdiutil detach "$vol" -force -quiet
+    done
+    osascript -e 'on run argv' -e 'tell application "Finder" to delete POSIX file (item 1 of argv)' -e 'end run' "$1"
+    [ -d /Applications/OpenTokenMonitor.app ] && open -a /Applications/OpenTokenMonitor.app
+fi
+"#;
+        Command::new("/bin/sh")
+            .args(["-c", HELPER, "_"])
+            .arg(&path)
+            .process_group(0)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|e| format!("已下载，请在 Downloads 中手动打开 DMG：{e}"))?;
+
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_millis(350)).await;
+            app.exit(0);
+        });
     }
+    #[cfg(not(target_os = "macos"))]
+    let _ = app;
     Ok(())
 }
 
