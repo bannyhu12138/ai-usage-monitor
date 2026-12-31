@@ -2,7 +2,6 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { useEffect, useMemo, useState } from 'react';
 import NavBar from '@/components/layout/Sidebar';
-import WidgetMode from '@/components/layout/WidgetMode';
 import ProjectOverview from '@/components/projects/ProjectOverview';
 import ProviderCard from '@/components/providers/ProviderCard';
 import ProviderOverview from '@/components/providers/ProviderOverview';
@@ -16,7 +15,6 @@ import { useUsageData } from '@/hooks/useUsageData';
 import { useProviderStatus } from '@/hooks/useProviderStatus';
 import { useGlassTheme } from '@/hooks/useGlassTheme';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
-import { useWidgetResize } from '@/hooks/useWidgetResize';
 import { useLaunchAtStartupSync } from '@/hooks/useLaunchAtStartupSync';
 import EmptyState from '@/components/states/EmptyState';
 import ErrorBoundary from '@/components/states/ErrorBoundary';
@@ -32,8 +30,6 @@ const App = () => {
   const [page, setPage] = useState<PageId>('overview');
   const [refreshBusy, setRefreshBusy] = useState(false);
 
-  const widgetMode = useSettingsStore((s) => s.widgetMode);
-  const setWidgetMode = useSettingsStore((s) => s.setWidgetMode);
   const enabledProviders = useSettingsStore((s) => s.enabledProviders);
   const theme = useSettingsStore((s) => s.theme);
   const launchAtStartup = useSettingsStore((s) => s.launchAtStartup);
@@ -70,13 +66,12 @@ const App = () => {
   const fetchProviderProjectUsage = useUsageStore((s) => s.fetchProviderProjectUsage);
 
   // These hooks establish the long-lived runtime behavior for the desktop app:
-  // hydrate usage data, poll provider status, apply theme, sync OS-level
-  // settings, and resize the window when widget mode toggles.
+  // hydrate usage data, poll provider status, apply theme, and sync OS-level
+  // settings.
   useUsageData();
   useProviderStatus();
   useGlassTheme(theme);
   useLaunchAtStartupSync(launchAtStartup, settingsHydrated);
-  useWidgetResize(widgetMode);
 
   const activeProviders = useMemo(
     () => (['claude', 'codex', 'antigravity'] as ProviderId[]).filter((p) => enabledProviders[p]),
@@ -173,13 +168,12 @@ const App = () => {
   useEffect(() => {
     if (!isTauriRuntime()) return;
     const unlisten = listen<ProviderId>('tray-navigate', (event) => {
-      setWidgetMode(false);
       setPage(event.payload);
     });
     return () => {
       unlisten.then((fn) => fn()).catch(() => undefined);
     };
-  }, [setWidgetMode]);
+  }, []);
 
   // Desktop notifications are raised by the backend after every refresh (so
   // they work while the window is hidden); the UI only forwards the switch.
@@ -321,21 +315,6 @@ const App = () => {
     );
   };
 
-  if (widgetMode) {
-    return (
-      <WidgetMode
-        snapshots={snapshots}
-        statuses={statuses}
-        modelBreakdowns={modelBreakdowns}
-        recentActivity={recentActivity}
-        activeProviders={activeProviders}
-        onExpand={() => setWidgetMode(false)}
-        onRefresh={refreshEverything}
-        refreshBusy={refreshBusy}
-      />
-    );
-  }
-
   return (
     <ErrorBoundary onRetry={refreshEverything}>
       <div className="app-layout">
@@ -345,7 +324,6 @@ const App = () => {
           onNavigate={setPage}
           onRefresh={refreshEverything}
           refreshBusy={refreshBusy}
-          onWidget={() => setWidgetMode(true)}
         />
 
         <div className="main-content soft-scroll" style={page === 'overview' ? { display: 'flex', flexDirection: 'column', overflow: 'hidden' } : undefined}>

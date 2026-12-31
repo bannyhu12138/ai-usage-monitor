@@ -92,7 +92,6 @@ const SettingsPage = () => {
 
   const theme = useSettingsStore((s) => s.theme);
   const setTheme = useSettingsStore((s) => s.setTheme);
-  const widgetMode = useSettingsStore((s) => s.widgetMode);
   const enabledProviders = useSettingsStore((s) => s.enabledProviders);
   const setProviderEnabled = useSettingsStore((s) => s.setProviderEnabled);
   const apiKeys = useSettingsStore((s) => s.apiKeys);
@@ -130,7 +129,7 @@ const SettingsPage = () => {
 
   const surfaceCards = [
     { key: 'theme', label: 'Theme', value: formatThemeLabel(theme), badge: theme === 'system' ? 'OS' : 'Fixed', icon: Palette },
-    { key: 'mode', label: 'Mode', value: widgetMode ? 'Widget' : 'Dashboard', badge: widgetMode ? 'Compact' : 'Full', icon: Monitor },
+    { key: 'mode', label: 'Mode', value: 'Dashboard', badge: 'Full', icon: Monitor },
     { key: 'refresh', label: 'Refresh', value: formatCadenceLabel(refreshCadence), badge: refreshCadence === 'manual' ? 'Manual' : 'Auto', icon: RefreshCw },
     { key: 'providers', label: 'Sources', value: `${enabledCount}/3`, badge: `${activeCount} live`, icon: Server },
   ] as const;

@@ -9,7 +9,6 @@ type SettingsState = {
   refreshCadence: RefreshCadence;
   apiKeys: Record<ProviderId, string>;
   theme: ThemeMode;
-  widgetMode: boolean;
   sidebarCollapsed: boolean;
   launchAtStartup: boolean;
   // Global default window used for trend fetches, alerts, and the comparison
@@ -32,7 +31,6 @@ type SettingsState = {
   setRefreshCadence: (cadence: RefreshCadence) => void;
   setApiKey: (provider: ProviderId, key: string) => void;
   setTheme: (theme: ThemeMode) => void;
-  setWidgetMode: (enabled: boolean) => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
   setLaunchAtStartup: (enabled: boolean) => void;
   setTrendPreset: (preset: TrendPreset) => void;
@@ -54,7 +52,6 @@ export const useSettingsStore = create<SettingsState>()(
       refreshCadence: 'every2m',
       apiKeys: { claude: '', codex: '', antigravity: '' },
       theme: 'dark',
-      widgetMode: false,
       sidebarCollapsed: false,
       launchAtStartup: true,
       hydrated: false,
@@ -83,7 +80,6 @@ export const useSettingsStore = create<SettingsState>()(
       setRefreshCadence: (cadence) => set({ refreshCadence: cadence }),
       setApiKey: (provider, key) => set((state) => ({ apiKeys: { ...state.apiKeys, [provider]: key } })),
       setTheme: (theme) => set({ theme }),
-      setWidgetMode: (enabled) => set({ widgetMode: enabled }),
       setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
       setLaunchAtStartup: (enabled) => set({ launchAtStartup: enabled }),
       setTrendPreset: (preset) => set({ trendPreset: preset, trendCustom: false }),
@@ -172,7 +168,6 @@ export const useSettingsStore = create<SettingsState>()(
         refreshCadence: state.refreshCadence,
         apiKeys: state.apiKeys,
         theme: state.theme,
-        widgetMode: state.widgetMode,
         sidebarCollapsed: state.sidebarCollapsed,
         launchAtStartup: state.launchAtStartup,
         trendPreset: state.trendPreset,

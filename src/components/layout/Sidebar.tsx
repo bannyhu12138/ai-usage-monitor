@@ -14,7 +14,6 @@ type NavBarProps = {
   onNavigate: (page: PageId) => void;
   onRefresh: () => void;
   refreshBusy: boolean;
-  onWidget: () => void;
 };
 
 const providers: { id: ProviderId; label: string; tint: string }[] = [
@@ -23,7 +22,7 @@ const providers: { id: ProviderId; label: string; tint: string }[] = [
   { id: 'antigravity', label: 'Antigravity', tint: 'antigravity' },
 ];
 
-const NavBar = ({ activePage, onNavigate, onRefresh, refreshBusy, onWidget }: NavBarProps) => {
+const NavBar = ({ activePage, onNavigate, onRefresh, refreshBusy }: NavBarProps) => {
   const enabledProviders = useSettingsStore((s) => s.enabledProviders);
   const statuses = useUsageStore((s) => s.statuses);
   const snapshots = useUsageStore((s) => s.snapshots);
@@ -51,15 +50,6 @@ const NavBar = ({ activePage, onNavigate, onRefresh, refreshBusy, onWidget }: Na
             title="Refresh all (Ctrl+R)"
           >
             <RefreshCw size={11} className={refreshBusy ? 'spin-icon' : ''} />
-          </button>
-          <button
-            className="nav-action-btn"
-            onClick={onWidget}
-            title="Switch to widget view"
-          >
-            <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
-              <path d="M9 1H3.5M9 1V6.5M9 1L1 9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" transform="rotate(180 5 5)"/>
-            </svg>
           </button>
           <div className="nav-traffic-lights">
             <button type="button" aria-label="Minimize" title="Minimize" className="window-btn window-btn-minimize"
