@@ -158,12 +158,62 @@ pub async fn download_and_open_update(
         use std::process::{Command, Stdio};
 
         const HELPER: &str = r#"
+APP="/Applications/OpenTokenMonitor.app"
+PLIST="$APP/Contents/Info.plist"
+BIN="$APP/Contents/MacOS/open-token-monitor"
+
+version() {
+    [ -f "$1" ] && /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$1" 2>/dev/null
+}
+mtime() {
+    stat -f %m "$BIN" 2>/dev/null || echo 0
+}
+mounted() {
+    for vol in /Volumes/OpenTokenMonitor*; do
+        [ -d "$vol" ] && return 0
+    done
+    return 1
+}
+
+BEFORE_VER=$(version "$PLIST")
+BEFORE_MTIME=$(mtime)
 sleep 1
 open "$1" || exit 1
-sleep 2
+
+deadline=$(( $(date +%s) + 15 ))
+until mounted; do
+    [ "$(date +%s)" -lt "$deadline" ] || exit 0
+    sleep 1
+done
+TARGET_VER=$(version "$vol/OpenTokenMonitor.app/Contents/Info.plist")
+
+deadline=$(( $(date +%s) + 600 ))
+while :; do
+    mounted || exit 0
+    if [ -f "$PLIST" ] && [ -f "$BIN" ]; then
+        CUR_VER=$(version "$PLIST")
+        CUR_MTIME=$(mtime)
+        if [ -n "$TARGET_VER" ] && [ "$CUR_VER" = "$TARGET_VER" ] &&
+            { [ "$CUR_VER" != "$BEFORE_VER" ] || [ "$CUR_MTIME" != "$BEFORE_MTIME" ]; }; then
+            installed=true
+        elif [ -z "$TARGET_VER" ] && [ "$CUR_MTIME" -gt 0 ] && [ "$CUR_MTIME" != "$BEFORE_MTIME" ]; then
+            installed=true
+        else
+            installed=false
+        fi
+        if [ "$installed" = true ]; then
+            sleep 1
+            mounted || exit 0
+            [ -f "$BIN" ] && break
+        fi
+    fi
+    [ "$(date +%s)" -lt "$deadline" ] || exit 0
+    sleep 1
+done
+
 choice=$(osascript <<'APPLESCRIPT'
-set prompt to "请将 OpenTokenMonitor 拖入 Applications 完成安装。" & linefeed & linefeed & "安装完成后，是否推出安装映像并将 DMG 移到废纸篓？"
-return button returned of (display dialog prompt with title "OpenTokenMonitor 更新" buttons {"保留映像", "推出并移到废纸篓"} default button "推出并移到废纸篓")
+set prompt to "检测到 OpenTokenMonitor 已安装到 Applications。" & linefeed & linefeed & "是否推出安装映像并将 DMG 移到废纸篓？"
+return button returned of (display dialog prompt with title "OpenTokenMonitor 更新完成" buttons {"保留映像", "推出并移到废纸篓"} default button "推出并移到废纸篓")
 APPLESCRIPT
 ) || exit 1
 if [ "$choice" = "推出并移到废纸篓" ]; then
