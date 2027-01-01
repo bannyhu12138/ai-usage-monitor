@@ -20,10 +20,8 @@ type SettingsState = {
   sidebarCollapsed: boolean;
   launchAtStartup: boolean;
   // Global default window used for trend fetches, alerts, and the comparison
-  // surface. A preset (7/30/90) can be overridden with a custom day count.
+  // surface.
   trendPreset: TrendPreset;
-  trendCustom: boolean;
-  customDays: number;
   // A1 notifications opt-in + per-provider utilization alert lines.
   notificationsEnabled: boolean;
   perProviderThresholds: Record<ProviderId, PerProviderThresholds>;
@@ -42,9 +40,6 @@ type SettingsState = {
   setSidebarCollapsed: (collapsed: boolean) => void;
   setLaunchAtStartup: (enabled: boolean) => void;
   setTrendPreset: (preset: TrendPreset) => void;
-  setTrendCustom: (custom: boolean) => void;
-  setCustomDays: (days: number) => void;
-  resolveTrendDays: () => number;
   setNotificationsEnabled: (enabled: boolean) => void;
   setProviderThresholds: (provider: ProviderId, thresholds: PerProviderThresholds) => void;
   setBudgets: (provider: ProviderId, budget: Budget) => void;
@@ -55,7 +50,7 @@ type SettingsState = {
 
 export const useSettingsStore = create<SettingsState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       enabledProviders: { claude: true, codex: true, antigravity: true, grok: true },
       refreshCadence: 'every2m',
       apiKeys: { claude: '', codex: '', antigravity: '', grok: '' },
@@ -64,8 +59,6 @@ export const useSettingsStore = create<SettingsState>()(
       launchAtStartup: true,
       hydrated: false,
       trendPreset: 30,
-      trendCustom: false,
-      customDays: 14,
       notificationsEnabled: true,
       perProviderThresholds: {
         claude: { warning: 80, high: 90, critical: 97 },
@@ -93,14 +86,7 @@ export const useSettingsStore = create<SettingsState>()(
       setTheme: (theme) => set({ theme }),
       setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
       setLaunchAtStartup: (enabled) => set({ launchAtStartup: enabled }),
-      setTrendPreset: (preset) => set({ trendPreset: preset, trendCustom: false }),
-      setTrendCustom: (custom) => set({ trendCustom: custom }),
-      setCustomDays: (days) =>
-        set((state) => ({
-          customDays: Math.max(1, Math.min(365, Math.floor(days) || state.customDays)),
-          trendCustom: true,
-        })),
-      resolveTrendDays: () => (get().trendCustom ? get().customDays : get().trendPreset),
+      setTrendPreset: (trendPreset) => set({ trendPreset }),
       setNotificationsEnabled: (enabled) => set({ notificationsEnabled: enabled }),
       setProviderThresholds: (provider, thresholds) =>
         set((state) => ({
@@ -185,8 +171,6 @@ export const useSettingsStore = create<SettingsState>()(
         sidebarCollapsed: state.sidebarCollapsed,
         launchAtStartup: state.launchAtStartup,
         trendPreset: state.trendPreset,
-        trendCustom: state.trendCustom,
-        customDays: state.customDays,
         notificationsEnabled: state.notificationsEnabled,
         perProviderThresholds: state.perProviderThresholds,
         budgets: state.budgets,

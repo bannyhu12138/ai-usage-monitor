@@ -29,9 +29,7 @@ html[data-palette="neon"] {
 .app-layout .nav-pill svg, .app-layout .nav-action-btn svg { width: 16px; height: 16px; }
 .app-layout .nav-action-btn { width: 26px; height: 26px; }
 .app-header { padding: 4px 18px; }
-.period-selector-label, .period-selector .period-selector-group .glass-pill { font-size: 10px; }
 .app-layout .nav-pill-row { flex-wrap: wrap; gap: 6px; background: none; border: none; box-shadow: none; padding: 0; }
-.nav-pill-row .period-selector { margin: auto; align-self: center; }
 .nav-pill-row .nav-pill-group-right { margin-left: 0; }
 .nav-pill-row .nav-pill { width: 30px; }
 .app-layout .nav-title { font-weight: 600; letter-spacing: -.025em; }
@@ -264,7 +262,7 @@ html[data-palette="neon"] :is(
   color: var(--neon-silver);
 }
 html[data-palette="neon"] :is(
-  .nav-pill-active, .glass-pill-active, .period-selector .glass-pill[aria-pressed="true"],
+  .nav-pill-active, .glass-pill-active,
   .btn-primary, .primary-button, .connect-account, .stg-pp-export-btn,
   .account-dialog footer button:last-child, .update-dialog button:first-of-type,
   .stg-toggle-active, .stg-theme-card-active, .stg-cadence-card-active,

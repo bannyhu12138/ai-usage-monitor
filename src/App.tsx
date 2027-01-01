@@ -34,7 +34,7 @@ const App = () => {
   const theme = useSettingsStore((s) => s.theme);
   const launchAtStartup = useSettingsStore((s) => s.launchAtStartup);
   const settingsHydrated = useSettingsStore((s) => s.hydrated);
-  const trendDays = useSettingsStore((s) => s.resolveTrendDays());
+  const trendDays = useSettingsStore((s) => s.trendPreset);
   const notificationsEnabled = useSettingsStore((s) => s.notificationsEnabled);
   const trayTitleMode = useSettingsStore((s) => s.trayTitleMode);
 

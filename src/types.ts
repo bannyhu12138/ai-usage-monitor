@@ -12,8 +12,6 @@ export type AlertSeverity = 'warning' | 'high' | 'critical';
 
 export type RefreshCadence = 'manual' | 'every30s' | 'every1m' | 'every2m' | 'every5m' | 'every15m';
 
-// Preset windows offered by the trend-period selector. `custom` is handled by
-// the store as a free-form `customDays` number rather than a preset value.
 export type TrendPreset = 7 | 30 | 90;
 
 // Per-provider utilization alert lines (percent) backing the A1 notifications.

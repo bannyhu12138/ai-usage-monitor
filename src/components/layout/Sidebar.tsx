@@ -33,10 +33,9 @@ function WindowControls() {
   );
   return (
     <div className="nav-traffic-lights">
-      {!isMac && minimize}
+      {minimize}
       <button type="button" aria-label="Close" title="Hide to menu bar" className="window-btn window-btn-close"
         onClick={() => { if (isTauriRuntime()) getCurrentWindow().hide(); }} />
-      {isMac && minimize}
     </div>
   );
 }
@@ -57,14 +56,8 @@ const NavBar = ({ activePage, onNavigate, onRefresh, refreshBusy }: NavBarProps)
 
   return (
     <div className="nav-bar" data-tauri-drag-region>
-      {/* Row 1: brand + actions + window controls */}
+      {/* macOS draws its own traffic lights over the draggable header. */}
       <div className="nav-header" data-tauri-drag-region>
-        <div className="nav-header-left" data-tauri-drag-region>
-          {isMac && <WindowControls />}
-          <img src="/open_token_monitor_icon.png" alt="OTM" className="nav-logo" />
-          <span className="nav-title" data-tauri-drag-region>OpenToken Monitor</span>
-        </div>
-
         <div className="nav-header-right">
           <button type="button" className="nav-action-btn" title={`Switch to ${nextTheme.label}`}
             aria-label={`Switch to ${nextTheme.label}`} onClick={() => setTheme(nextTheme.value)}>
