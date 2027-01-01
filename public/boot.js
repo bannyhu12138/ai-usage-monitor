@@ -9,6 +9,10 @@
  * If React has already mounted (the #otm-boot placeholder is gone) this is a no-op.
  */
 (function () {
+  // Set before first paint so the loading view also uses the native window mask.
+  if (/mac/i.test(navigator.platform || navigator.userAgent)) {
+    document.documentElement.dataset.frame = "native";
+  }
   function showFatal(message, stack) {
     var root = document.getElementById("root") || document.body;
     if (!document.getElementById("otm-boot")) return;

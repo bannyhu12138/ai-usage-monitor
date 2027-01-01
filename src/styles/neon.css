@@ -1,13 +1,13 @@
 /* Gannzilla V12.37 · Neon */
 html { zoom: 1.35; }
-/* Keep the WebView clear beyond the rounded surface, including while booting. */
+/* Only undecorated windows need a CSS silhouette. AppKit clips the Mac WebView. */
 html, body { background: transparent; }
 #otm-boot, .app-layout {
-  border-radius: 16px;
   overflow: hidden;
   background: var(--bg-base);
 }
-dialog::backdrop { border-radius: 16px; }
+html:not([data-frame="native"]) :is(#otm-boot, .app-layout),
+html:not([data-frame="native"]) dialog::backdrop { border-radius: 16px; }
 html[data-palette="neon"] {
   --bg-base: #06070b;
   --text-primary: #f4f7fb;
@@ -67,12 +67,14 @@ html[data-palette="neon"] {
 }
 
 html[data-palette="neon"] .app-layout {
+  background: var(--gz-panel-bg), var(--gz-bg);
+}
+html[data-palette="neon"]:not([data-frame="native"]) .app-layout {
   /* Reserve space for the light outside the tube without painting a black matte. */
   margin: 7px;
   width: calc(100% - 14px);
   height: calc(100% - 14px);
   border-radius: 17px;
-  background: var(--gz-panel-bg), var(--gz-bg);
   border: 1.5px solid var(--gz-panel-edge);
   box-shadow: 0 0 3px #ffc7ea, 0 0 8px #ff2499be,
     inset 0 0 4px #ffb7e5a6, inset 0 0 19px #ff219950;

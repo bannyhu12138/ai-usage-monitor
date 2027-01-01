@@ -8,7 +8,7 @@
         "height": 720,
         "center": true,
         "decorations": true,
-        "transparent": true,
+        "transparent": false,
         "shadow": true,
         "alwaysOnTop": false,
         "skipTaskbar": false,
@@ -17,11 +17,7 @@
         "minHeight": 480,
         "visible": true,
         "titleBarStyle": "Overlay",
-        "hiddenTitle": true,
-        "trafficLightPosition": {
-          "x": 30,
-          "y": 33
-        }
+        "hiddenTitle": true
       }
     ]
   }
