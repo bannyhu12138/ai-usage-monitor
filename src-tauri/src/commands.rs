@@ -200,6 +200,8 @@ fi
 rm -rf "$APP.old"
 cleanup
 osascript -e 'on run argv' -e 'tell application "Finder" to delete POSIX file (item 1 of argv)' -e 'end run' "$1" >/dev/null 2>&1 || true
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/OpenTokenMonitor.app >/dev/null 2>&1 || true
+pluginkit -e use -i com.opentokenmonitor.desktop.QuotaWidget >/dev/null 2>&1 || true
 pluginkit -a /Applications/OpenTokenMonitor.app/Contents/PlugIns/OpenTokenWidget.appex >/dev/null 2>&1 || true
 open -a /Applications/OpenTokenMonitor.app
 "#;
